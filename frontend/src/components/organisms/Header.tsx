@@ -32,7 +32,7 @@ export function Brand({ staticLogo = false }: { staticLogo?: boolean } = {}) {
 
   const logo = (
     <>
-      <img src="/icons/mozaik.svg" width="65" height="48" alt="" />
+      <img src={`${import.meta.env.BASE_URL}icons/mozaik.svg`} width="65" height="48" alt="" />
       <span>
         <strong>Mozaik</strong>
         <small>VisitBalaton365</small>

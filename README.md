@@ -17,7 +17,16 @@ Nyisd meg a Vite által kiírt címet (alapesetben http://localhost:5173). A sze
 
 - **Küldhető demó:** `npm run demo` elkészíti a `dist/Mozaik_demo.html` fájlt. Letöltés után közvetlenül megnyitható böngészőben, a képek és betűkészletek is benne vannak. Ez a fájl nem telepíthető PWA-ként.
 - **Telepíthető alkalmazás:** `npm run build`, majd `npm run preview`. Nyisd meg a helyi címet, majd válaszd a lábléc **Alkalmazás telepítése** gombját vagy a böngésző menüjét. iOS-en Safari → Megosztás → Főképernyőhöz adás. Első betöltéskor a service worker helyben tárolja az alkalmazás fájljait. A PWA-hoz localhost vagy HTTPS kell.
-- **Hosztolás:** a `firebase.json` a `frontend/dist` mappát szolgálja ki a webhely gyökerében. Ugyanez a statikus tartalom saját HTTPS-szerveren is kiszolgálható. Ne gyorsítótárazd hosszú időre az `index.html` és `sw.js` fájlt. Nincs rögzített GCP-projekt vagy automatikus élesítés.
+- **Hosztolás:** a `firebase.json` a `frontend/dist` mappát szolgálja ki a webhely gyökerében. Ugyanez a statikus tartalom saját HTTPS-szerveren is kiszolgálható. Ne gyorsítótárazd hosszú időre az `index.html` és `sw.js` fájlt. Nincs rögzített GCP-projekt vagy automatikus GCP-élesítés.
+
+## GitHub Pages – automatikus demó
+
+A [bemutató](https://visitbalaton365.github.io/mozaik/) forrása a [Mozaik · GitHub Pages workflow](.github/workflows/pages.yml). A [Settings → Pages](https://github.com/visitbalaton365/mozaik/settings/pages) oldalon egyszer kell a **Build and deployment → Source → GitHub Actions** lehetőséget választani. Nem kell sablon, feltöltött HTML, saját token vagy Firebase-kulcs.
+
+- A `feat/mozaik-ui-demo` ágra küldött commit indítja a bemutató frissítését. A workflow a beolvasztás után a `main` ágon is fut. A két ág egyetlen demóoldalra publikál, ezért beolvasztás után zárjuk le a demóágat. Más ágról és pull request eseményre nem indul közzététel.
+- A [futás](https://github.com/visitbalaton365/mozaik/actions/workflows/pages.yml) Node 24-gyel, a gyökérben lévő lockfájlból telepít. Lefuttatja az egységteszteket, lefordítja a frontendet, majd a lefordított alkalmazást Chromiumban is ellenőrzi. Csak sikeres ellenőrzés után teszi közzé a `frontend/dist` tartalmát. A backend, a dokumentáció és az önálló HTML nem része a Pages-csomagnak.
+- Az útvonalat a Pages címéből kapja meg a Vite és a Playwright (`MOZAIK_BASE_PATH`, itt `/mozaik/`). A normál helyi build alapútvonala továbbra is `/`. Helyi reprodukcióhoz állítsd be a változót a build és az E2E-teszt előtt is. Az `npm run demo` parancsot a változó nélkül futtasd.
+- Ha a Pages csak az első futás után lett engedélyezve, a futás oldalán válaszd a **Re-run jobs → Re-run all jobs** menüpontot. Ha a GitHub az ágat utasítja el, ellenőrizd a **Settings → Environments → github-pages → Deployment branches and tags** szabályait. A kézi **Run workflow** indítás akkor érhető el, amikor a workflow már az alapértelmezett ágon is szerepel.
 
 ## Belépés, útvonal és naptár
 

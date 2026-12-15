@@ -10,7 +10,7 @@ const click = (page: Page, name: string) => page.getByRole('button', { name, exa
 const follow = (page: Page, name: string) => page.getByRole('link', { name, exact: true }).click()
 
 test('a szabad szobától a három partner által elfogadott foglalásig', async ({ page }) => {
-  await enterDemo(page, '/')
+  await enterDemo(page, './')
   await role(page, 'Szolgáltató')
   await follow(page, 'Adatok ellenőrzése')
   await click(page, 'Adatok megerősítése')
@@ -64,7 +64,7 @@ test('a szabad szobától a három partner által elfogadott foglalásig', async
 
 test('mobilon ékezetmentes keresés, kedvencek, NTAK-minta és partner ellenőrzése', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await enterDemo(page, '/')
+  await enterDemo(page, './')
   await page.getByPlaceholder('Csomag, élmény vagy település').fill('siofok')
   await click(page, 'Keresés')
   await expect(page.getByRole('link', { name: 'Gastro Bringa hétvége' })).toHaveCount(0)
@@ -106,14 +106,26 @@ test('a telepíthető kiadás hálózat nélkül is betölthető, külső API n�
 }) => {
   const requests: string[] = []
   page.on('request', (req) => {
-    if (!req.url().startsWith(baseURL + '/') || ['xhr', 'fetch'].includes(req.resourceType()))
+    if (!req.url().startsWith(baseURL!) || ['xhr', 'fetch'].includes(req.resourceType()))
       requests.push(req.url())
   })
-  await enterDemo(page, '/')
-  await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
-  })
+  await enterDemo(page, './')
+  const manifestUrl = await page
+    .locator('link[rel=manifest]')
+    .evaluate((link: HTMLLinkElement) => link.href)
+  expect(manifestUrl).toBe(baseURL + 'manifest.webmanifest')
+  const manifest = await (await page.request.get(manifestUrl)).json()
+  for (const path of [manifest.id, manifest.scope, manifest.start_url]) {
+    expect(new URL(path, manifestUrl).href).toBe(baseURL)
+  }
+  for (const icon of manifest.icons) {
+    const url = new URL(icon.src, manifestUrl).href
+    expect(url.startsWith(baseURL!)).toBe(true)
+    const image = await page.request.get(url)
+    expect(image.headers()['content-type']).toBe('image/png')
+  }
+  const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)
+  expect(scope).toBe(baseURL)
   await page.reload()
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
   await context.setOffline(true)

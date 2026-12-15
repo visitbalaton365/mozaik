@@ -6,7 +6,7 @@ test('közvetlen link is jelszót kér, frissítéskor megmarad a belépés, kil
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 })
-  await page.goto('/#/admin/rendelesek')
+  await page.goto('./#/admin/rendelesek')
   await expect(page.getByRole('table')).toHaveCount(0)
   const password = page.getByLabel('Jelszó', { exact: true })
   await password.fill('Demo')
@@ -20,7 +20,7 @@ test('közvetlen link is jelszót kér, frissítéskor megmarad a belépés, kil
   await expect(page.getByRole('table', { name: 'Rendelések' })).toBeVisible()
   await page.getByRole('button', { name: /Profilváltás/ }).click()
   await page.getByRole('menuitem', { name: 'Kilépés a demóból' }).click()
-  await page.goto('/#/csomag/bike')
+  await page.goto('./#/csomag/bike')
   await expect(password).toBeVisible()
   await expect(page.locator('.trip-cover')).toHaveCount(0)
   await page.getByRole('button', { name: 'Switch to English' }).click()
@@ -33,7 +33,7 @@ test('közvetlen link is jelszót kér, frissítéskor megmarad a belépés, kil
 test('szolgáltatási címmódosítás törli a régi térképpontot; a székhely nem látható a vendégnek', async ({
   page,
 }) => {
-  await enterDemo(page, '/#/szolgaltato/bike-0/adatok')
+  await enterDemo(page, './#/szolgaltato/bike-0/adatok')
   const venue = page.getByRole('group', { name: 'Szolgáltatási cím' })
   const company = page.getByRole('group', { name: /Céges cím/ })
   await venue.getByLabel('Utca, házszám').fill('Hajó köz 16.')
@@ -53,18 +53,18 @@ test('szolgáltatási címmódosítás törli a régi térképpontot; a székhel
   await expect(page.getByText('Az adatokat megerősítetted.')).toBeVisible()
   await page.reload()
   await expect(company.getByLabel('Utca, házszám')).toHaveValue('Iroda tér 30.')
-  await page.goto('/#/admin/szolgaltatok')
+  await page.goto('./#/admin/szolgaltatok')
   await page.getByRole('searchbox').fill('iroda ter 30')
   await page.locator('tbody tr').click()
   await expect(page.getByRole('dialog')).toContainText('Iroda tér 30.')
   await page.keyboard.press('Escape')
-  await page.goto('/#/csomag/bike')
+  await page.goto('./#/csomag/bike')
   await expect(page.locator('body')).not.toContainText('Iroda tér')
   const link = page.getByRole('link', { name: /Navigáció: HullámKert/ })
   await expect(link).toBeVisible()
   const url = new URL((await link.getAttribute('href'))!)
   expect(url.searchParams.get('destination')).toBe('8230 Balatonfüred, Hajó köz 16., Hungary')
-  await page.goto('/#/foglalasok')
+  await page.goto('./#/foglalasok')
   await expect(link).toHaveAttribute('href', url.href)
   await page.getByRole('button', { name: 'Naptárba mentés' }).click()
   const calendar = new URL(
@@ -76,7 +76,7 @@ test('szolgáltatási címmódosítás törli a régi térképpontot; a székhel
 
 test('a végleges mintafoglalás térképes linkje és naptárfájlja mobilon is működik', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await enterDemo(page, '/#/foglalasok')
+  await enterDemo(page, './#/foglalasok')
   await expect(page.getByRole('link', { name: /Navigáció:/ })).toHaveCount(3)
   await expect(page.getByRole('link', { name: /Navigáció: HullámKert/ })).toHaveAttribute(
     'href',
