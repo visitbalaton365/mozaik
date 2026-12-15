@@ -1,0 +1,101 @@
+import { test, expect } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { enterDemo } from './access'
+
+test('közvetlen link is jelszót kér, frissítéskor megmarad a belépés, kilépéskor újra bezár', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('./#/admin/rendelesek')
+  await expect(page.getByRole('table')).toHaveCount(0)
+  const password = page.getByLabel('Jelszó', { exact: true })
+  await password.fill('Demo')
+  await password.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('Hibás jelszó')
+  await expect(page.locator('.admin-list')).toHaveCount(0)
+  await password.fill('demo')
+  await password.press('Enter')
+  await expect(page.getByRole('table', { name: 'Rendelések' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('table', { name: 'Rendelések' })).toBeVisible()
+  await page.getByRole('button', { name: /Profilváltás/ }).click()
+  await page.getByRole('menuitem', { name: 'Kilépés a demóból' }).click()
+  await page.goto('./#/csomag/bike')
+  await expect(password).toBeVisible()
+  await expect(page.locator('.trip-cover')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await page.getByLabel('Password', { exact: true }).fill('demo')
+  await page.getByRole('button', { name: 'Enter', exact: true }).click()
+  await expect(page.getByRole('link', { name: /Directions:/ })).toHaveCount(3)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
+test('szolgáltatási címmódosítás törli a régi térképpontot; a székhely nem látható a vendégnek', async ({
+  page,
+}) => {
+  await enterDemo(page, './#/szolgaltato/bike-0/adatok')
+  const venue = page.getByRole('group', { name: 'Szolgáltatási cím' })
+  const company = page.getByRole('group', { name: /Céges cím/ })
+  await venue.getByLabel('Utca, házszám').fill('Hajó köz 16.')
+  await expect(venue.getByLabel('Szélesség')).toHaveValue('')
+  await expect(venue.getByLabel('Hosszúság')).toHaveValue('')
+  await company.getByLabel('Utca, házszám').fill('Iroda tér 30.')
+  await venue.getByLabel('Szélesség').fill('93')
+  await venue.getByLabel('Hosszúság').fill('18,4')
+  await page.getByRole('button', { name: 'Adatok megerősítése' }).click()
+  await expect(page.getByText('Az adatokat megerősítetted.')).toHaveCount(0)
+  await venue.getByLabel('Szélesség').fill('46,5')
+  const pin = venue.getByRole('link')
+  await expect(pin).toHaveAttribute('href', /destination=46.5%2C18.4/)
+  await venue.getByLabel('Szélesség').clear()
+  await venue.getByLabel('Hosszúság').clear()
+  await page.getByRole('button', { name: 'Adatok megerősítése' }).click()
+  await expect(page.getByText('Az adatokat megerősítetted.')).toBeVisible()
+  await page.reload()
+  await expect(company.getByLabel('Utca, házszám')).toHaveValue('Iroda tér 30.')
+  await page.goto('./#/admin/szolgaltatok')
+  await page.getByRole('searchbox').fill('iroda ter 30')
+  await page.locator('tbody tr').click()
+  await expect(page.getByRole('dialog')).toContainText('Iroda tér 30.')
+  await page.keyboard.press('Escape')
+  await page.goto('./#/csomag/bike')
+  await expect(page.locator('body')).not.toContainText('Iroda tér')
+  const link = page.getByRole('link', { name: /Navigáció: HullámKert/ })
+  await expect(link).toBeVisible()
+  const url = new URL((await link.getAttribute('href'))!)
+  expect(url.searchParams.get('destination')).toBe('8230 Balatonfüred, Hajó köz 16., Hungary')
+  await page.goto('./#/foglalasok')
+  await expect(link).toHaveAttribute('href', url.href)
+  await page.getByRole('button', { name: 'Naptárba mentés' }).click()
+  const calendar = new URL(
+    (await page.getByRole('link', { name: 'Google Naptár' }).getAttribute('href'))!,
+  )
+  expect(calendar.searchParams.get('location')).toBe('8230 Balatonfüred, Hajó köz 16.')
+  expect(calendar.searchParams.get('details')).not.toContain('Iroda tér')
+})
+
+test('a végleges mintafoglalás térképes linkje és naptárfájlja mobilon is működik', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await enterDemo(page, './#/foglalasok')
+  await expect(page.getByRole('link', { name: /Navigáció:/ })).toHaveCount(3)
+  await expect(page.getByRole('link', { name: /Navigáció: HullámKert/ })).toHaveAttribute(
+    'href',
+    /destination=46.957326%2C17.887586/,
+  )
+  await page.getByRole('button', { name: 'Naptárba mentés' }).click()
+  const dialog = page.getByRole('dialog')
+  const url = new URL((await dialog.getByRole('link', { name: 'Google Naptár' }).getAttribute('href'))!)
+  expect(url.hostname).toBe('calendar.google.com')
+  expect(url.searchParams.get('details')).toContain('Kétfogásos vacsora')
+  expect(url.searchParams.get('location')).toContain('Vitorlás köz')
+  const pending = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: /Naptárfájl letöltése/ }).click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Mozaik-MZ-1002.ics')
+  const ics = (await readFile(await file.path(), 'utf8')).replaceAll('\r\n ', '')
+  expect(ics).toContain('SUMMARY:Gastro Bringa hétvége')
+  expect(ics).toContain('Szombat 19:00')
+  expect(ics).toContain('Kikötő köz 3.')
+  expect(ics).not.toContain('anna@example.com')
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
