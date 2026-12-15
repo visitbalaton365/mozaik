@@ -149,6 +149,7 @@ export function seed(today = new Date()): Demo {
           company: owner.split(' ')[0] + ' Kft.',
           checked: false,
           email: id + '@example.com',
+          phone: '+362055501' + String(data.providers.length + 1).padStart(2, '0'),
         }
         data.providers.push(provider)
       }
@@ -188,6 +189,36 @@ export function seed(today = new Date()): Demo {
     const trip: Trip = { id: image, items, title, description, image, category, status: 'published' }
     data.trips.push(trip)
   }
+  // Spare lunch offers: one local to the cycling weekend and one across the lake from Tihany.
+  for (const [provider, week, title, titleEn] of [
+    ['bike-1', 1, 'Kerthelyiségi ebéd', 'Lunch in the garden'],
+    ['spa-2', 4, 'Ebéd a déli parton', 'Lunch on the south shore'],
+  ] as const) {
+    const id = provider + '-lunch'
+    const start = weekends[week]
+    data.products.push({
+      id,
+      name: title,
+      provider,
+      kind: 'lunch',
+      approved: true,
+      price: 6500,
+      vatRate: 5,
+    })
+    data.offers.push({
+      id,
+      product: id,
+      start,
+      deadline: cutoff(start),
+      discount: 10,
+      capacity: 12,
+      active: true,
+      title,
+      titleEn,
+      terms: normalTerms,
+      termsEn: translate(normalTerms, 'en'),
+    })
+  }
   data.trips.push({
     ...data.trips[4],
     id: 'tihany-walk',
@@ -206,6 +237,7 @@ export function application(
   town: string,
   region: Region,
   email: string,
+  phone: string,
 ): Provider {
   return {
     id,
@@ -214,6 +246,7 @@ export function application(
     town,
     region,
     email,
+    phone,
     checked: false,
     area: town === 'Tihany' ? 'Balatonfüred' : town,
   }

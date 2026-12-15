@@ -428,7 +428,8 @@ const english: Record<string, string> = {
   'Termékek hozzáadása': 'Add products',
   'Csak az időpontban és körzetben illeszkedő tételek látszanak.':
     'Only matching items for these dates and area are shown.',
-  'Az első tétel határozza meg a hétvégét és a körzetet.': 'The first item sets the weekend and area.',
+  'Az első tétel rögzíti a hétvégét. A körzeti szűrést utána feloldhatod.':
+    'The first item sets the weekend. You can then expand the area filter.',
   'Termék, szolgáltató vagy település': 'Product, provider or town',
   'Teljes ár 2 főre': 'Total for 2 guests',
   'Nincs több illeszkedő tétel. Új választáshoz távolíts el egy kijelölt elemet.':
@@ -442,6 +443,70 @@ const english: Record<string, string> = {
   'Oszlop szerinti rendezés': 'Sort by column',
   Sorrend: 'Order',
   Határidő: 'Deadline',
+  'Még nem használt termék': 'Product not yet in use',
+  'Fel nem használt felajánlás': 'Unused offer',
+  'A termék aktív csomagjai': 'Active packages with this product',
+  'Hogyan áll össze az ajánlott sorrend?': 'How are packages ranked?',
+  'Azok a termékek kapnak több esélyt, amelyek kevesebb csomagban szerepelnek. Minél kisebb a csomag pontszáma, annál előrébb kerül.':
+    'We give products featured in fewer packages more visibility. Packages with lower scores appear first.',
+  'Példa két termékkel': 'An example with two products',
+  'A szoba egy, a vacsora két aktív csomagban szerepel. Az átlag 1,5. A két kedvezmény 20% és 10%, így az átlag 15%.':
+    'A room is in one active package and a dinner in two. The average is 1.5. Their discounts of 20% and 10% average out to 15%.',
+  '1,5 − 0,15 = 1,35 pont': '1.5 − 0.15 = 1.35 points',
+  'Minden terméknél az összes rendelhető csomagot számoljuk, a szűrőktől függetlenül. A szünetelő, lejárt vagy betelt csomagok kiesnek a számításból.':
+    'We count all bookable packages featuring each product, regardless of your filters. Paused, expired and sold-out packages no longer count.',
+  'Az átlagos kedvezmény minden százalékpontja 0,01 pontot von le. Egy teljesen ingyenes csomag 1 pont előnyt kap. Döntetlennél a korábbi hétvége, majd a csomag azonosítója dönt.':
+    'Every percentage point of the average discount reduces the score by 0.01. A free package gets a full point off. Ties are settled by the earliest weekend, then by package ID.',
+  Értem: 'Got it',
+  Ingyenes: 'Free',
+  'Más körzetből is választhatsz erre a hétvégére.': 'You can also choose other areas for this weekend.',
+  'Más körzetek bevonása': 'Include other areas',
+  Felhasználás: 'Usage',
+  'Elöl a még fel nem használt termékek.': 'Unused products appear first.',
+  'Több körzetet választottál. Ellenőrizd az utazási időt a programok között!':
+    'You selected several areas. Check the travel time between activities.',
+  'Fel nem használt felajánlások': 'Unused offers',
+  'Ezekre még van szabad kapacitás, de egyik rendelhető csomag sem tartalmazza őket.':
+    'These offers have capacity left but are not part of any bookable package.',
+  'Felajánlások áttekintése': 'Review offers',
+  'Ajánlási pontszám': 'Ranking score',
+  'Biztosan szünetelteted a csomagot?': 'Are you sure you want to pause this package?',
+  'A csomag eltűnik az ajánlatok közül. A már leadott rendelések érvényben maradnak.':
+    'The package will disappear from the catalogue. Existing orders will remain valid.',
+  'Szüneteltetés megerősítése': 'Confirm pause',
+  'Válassz kezdő tételt az új csomaghoz. Elöl láthatók az aktív csomagokban még nem szereplő termékek.':
+    'Choose the first item for a new package. Products not yet in any active package appear first.',
+  '2 főre': 'for two',
+  'Csomag indítása': 'Start a package',
+  'Nincs több szabad felajánlás.': 'No unused offers left.',
+  'Kerthelyiségi ebéd': 'Lunch in the garden',
+  'Ebéd a déli parton': 'Lunch on the south shore',
+  'Kapcsolattartó telefonszáma': 'Contact phone number',
+  'Az előtag után 8 vagy 9 számjegyet adj meg.': 'Enter 8 or 9 digits after the country code.',
+  Hívás: 'Call',
+  'Saját összeg': 'Your share',
+  'Saját válasz': 'Your response',
+  'Azonosító, csomag, termék': 'ID, package, product',
+  'A saját összeg csak a te tételeidet tartalmazza. A vendég adatait a visszaigazolás után láthatod.':
+    'Your share covers only your items. Guest details are available after confirmation.',
+  'Rendelési napló': 'Order history',
+  'A vendég leadta a rendelést.': 'The guest placed the order.',
+  'Lejárt a válaszadási határidő. A keretek felszabadultak.':
+    'The response deadline passed. Capacity was released.',
+  'Minden szolgáltató jóváhagyta a rendelést. A foglalás végleges.':
+    'All providers accepted the order. The booking is confirmed.',
+  'Az admin visszavonta a rendelést.': 'An administrator cancelled the order.',
+  'A vendég visszavonta a rendelést.': 'The guest cancelled the order.',
+  'Másik szolgáltató': 'Another provider',
+  'Elfogadta a rendelést.': 'Accepted the order.',
+  'Elutasította a rendelést. A keretek felszabadultak.': 'Declined the order. Capacity was released.',
+  'Ennél a régebbi rendelésnél csak a leadás ideje ismert.':
+    'Only the creation time was recorded for this older order.',
+  'Biztosan elfogadod a rendelést?': 'Are you sure you want to accept this order?',
+  'Az elfogadással vállalod a felsorolt szolgáltatások teljesítését. A válaszodat utólag nem módosíthatod.':
+    'By accepting, you commit to providing the listed services. You cannot change your response later.',
+  'Elfogadás megerősítése': 'Confirm acceptance',
+  'Biztosan elutasítod a rendelést?': 'Are you sure you want to decline this order?',
 }
 export function translate(text: string, language: Language) {
   return language === 'en' && Object.hasOwn(english, text) ? english[text] : text

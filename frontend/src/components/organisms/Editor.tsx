@@ -11,10 +11,12 @@ import {
   categories,
   linesFor,
   sum,
-  validate,
+  validateTrip,
+  spansAreas,
   type Category,
   type Trip,
 } from '@/demo/model'
+import { UsageLabel } from '@/components/molecules/RankingInfo'
 import { publish } from '@/demo/actions'
 import { CoverPicker } from '@/components/molecules/CoverPicker'
 import { OfferPicker } from './OfferPicker'
@@ -26,7 +28,7 @@ import { Itinerary } from '@/components/molecules/Itinerary'
 export function Editor({ initial, close }: { initial: Trip; close: () => void }) {
   const { t: tr, money, weekend, local, lang } = useI18n()
 
-  const { data, change, now } = useDemo()
+  const { data, change, now, catalogue } = useDemo()
   const [trip, set] = useState({
     ...initial,
     titleEn: initial.titleEn ?? translate(initial.title, 'en'),
@@ -41,7 +43,12 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
   const [error, setError] = useState('')
   const lines = linesFor(data, trip.items)
   const selected = destination(lines)
-  const issue = validate(data, trip.items, now, trip.template)
+  const { usage } = catalogue
+  const issue = validateTrip(data, trip, now)
+  function changeItems(items: string[]) {
+    set({ ...trip, items, allowOtherAreas: spansAreas(linesFor(data, items)) })
+    setError('')
+  }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (picker || busy) return
@@ -96,7 +103,7 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
         </div>
       ) : (
         <form className="stack editor-form" onSubmit={submit} onChange={() => setError('')}>
-          {trip.template === 'gastro-bike' && (
+          {trip.template === 'gastro-bike' && !trip.allowOtherAreas && (
             <Notice>
               {tr(
                 'Automatikus javaslat: kétszemélyes szoba, vacsora és kerékpárbérlés egy hétvégére, azonos körzetben. A mintaszöveget közzététel előtt szerkesztheted.',
@@ -164,14 +171,21 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
                 {tr('· 2 fő / 2 éj')}
               </p>
             )}
+            {trip.allowOtherAreas && (
+              <Notice>
+                {tr('Több körzetet választottál. Ellenőrizd az utazási időt a programok között!')}{' '}
+                {[...new Set(lines.map((l) => l.provider.area))].join(' · ')}
+              </Notice>
+            )}
             {lines.map(({ offer, product, amount, provider }, i) => (
               <div className="editor-line" key={offer.id}>
                 <span className="item-index">{i + 1}</span>
                 <div>
                   <b>{local(offer.title, offer.titleEn)}</b>
                   <small>
-                    {provider.name} · {tr(slots[product.kind])}
+                    {provider.name} · {provider.town} · {tr(slots[product.kind])}
                   </small>
+                  <UsageLabel offer={offer} usage={usage} />
                 </div>
                 <b className="keep">{money(amount)}</b>
                 <div className="actions">
@@ -197,7 +211,7 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
                     className="icon-btn"
                     type="button"
                     aria-label={tr('Törlés:') + ' ' + local(offer.title, offer.titleEn)}
-                    onClick={() => set({ ...trip, items: trip.items.filter((id) => id !== offer.id) })}
+                    onClick={() => changeItems(trip.items.filter((id) => id !== offer.id))}
                   >
                     <X size={17} />
                   </button>
@@ -240,7 +254,7 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
           trip={trip}
           close={() => pick(false)}
           add={(ids) => {
-            set({ ...trip, items: [...trip.items, ...ids] })
+            changeItems([...trip.items, ...ids])
             pick(false)
             setError('')
           }}

@@ -9,6 +9,7 @@ import { Dialog } from '@/components/atoms/dialog'
 import { Button } from '@/components/atoms/button'
 import { SelectField, Notice, Empty } from '@/components/molecules/Fields'
 import { DataTable, SearchBox, type Column } from '@/components/molecules/DataTable'
+import { PhoneLink } from '@/components/molecules/ProviderPhone'
 import { Price } from '@/components/molecules/Price'
 
 const headings = {
@@ -50,6 +51,7 @@ export function Partners({ section }: { section: ReviewPage }) {
                   {p.company} · {p.town} · {t(p.region)}
                 </small>
                 <small>{p.email}</small>
+                <PhoneLink provider={p} />
               </div>
               <Button
                 onClick={() => {
@@ -118,7 +120,7 @@ function Directory() {
     (p) =>
       (!filters.check || filters.check === (p.checked ? 'yes' : 'no')) &&
       (!filters.region || p.region === filters.region) &&
-      clean([p.name, p.company, p.town, p.email, p.id, p.area, t(p.region)].join(' ')).includes(
+      clean([p.name, p.company, p.town, p.email, p.phone, p.id, p.area, t(p.region)].join(' ')).includes(
         clean(filters.query),
       ),
   )
@@ -235,6 +237,7 @@ function ProviderCard({ provider: p, close }: { provider: Provider; close: () =>
       <div className="stack provider-card">
         <div className="row">
           <Verification checked={p.checked} />
+          <PhoneLink provider={p} />
           <Button asChild>
             <a href={'#/szolgaltato/' + p.id + '/segitseg'}>
               <Building2 />

@@ -4,11 +4,12 @@ import {
   free,
   linesFor,
   validate,
+  validateTrip,
   type Contact,
   type Demo,
   type Offer,
   type Order,
-  type OrderState,
+  type OrderEvent,
   type Trip,
 } from './model'
 import { lead } from './seed'
@@ -86,7 +87,7 @@ export function addOffer(data: Demo, offer: Offer, now: number) {
   return true
 }
 export function publish(data: Demo, trip: Trip, now: number) {
-  const error = validate(data, trip.items, now, trip.template)
+  const error = validateTrip(data, trip, now)
   if (error) throw Error(error)
   if (!trip.title.trim() || !trip.description.trim()) throw Error('Adj címet és leírást a csomagnak!')
   const existing = data.trips.find((t) => t.id === trip.id)
@@ -103,7 +104,7 @@ export function placeOrder(
 ) {
   const trip = byId(data.trips, tripId)
   if (trip.status !== 'published') throw Error('A csomag most nem rendelhető.')
-  const error = validate(data, trip.items, now, trip.template)
+  const error = validateTrip(data, trip, now)
   if (error) throw Error(error)
   if (!contact.name.trim() || !contact.email.trim()) throw Error('Add meg a neved és az e-mail-címed!')
   const lines = linesFor(data, trip.items)
@@ -114,6 +115,7 @@ export function placeOrder(
     guestId: 'anna',
     ...(marketing ? { marketingAt: now } : {}),
     created: now,
+    events: [{ kind: 'created', at: now }],
     deadline,
     contact,
     trip,
@@ -124,7 +126,13 @@ export function placeOrder(
   data.orders.unshift(structuredClone(order))
   return id
 }
-function close(order: Order, status: OrderState) {
+function record(order: Order, event: OrderEvent) {
+  order.events ??= [{ kind: 'created', at: order.created }]
+  order.events.push(event)
+}
+function close(order: Order, event: OrderEvent & { kind: 'cancelled' | 'expired' | 'declined' }) {
+  const status = event.kind
+  record(order, event)
   order.status = status
   for (const [key, value] of Object.entries(order.answers)) {
     if (value === 'pending') order.answers[key] = status === 'expired' ? 'expired' : 'cancelled'
@@ -132,20 +140,27 @@ function close(order: Order, status: OrderState) {
 }
 export function expire(data: Demo, now: number) {
   for (const order of data.orders)
-    if (order.status === 'waiting' && order.deadline <= now) close(order, 'expired')
+    if (order.status === 'waiting' && order.deadline <= now)
+      close(order, { kind: 'expired', at: order.deadline })
 }
 export function decide(order: Order, providerId: string, accept: boolean, now: number, reason?: string) {
   if (order.status !== 'waiting' || order.answers[providerId] !== 'pending') return
-  if (order.deadline <= now) return close(order, 'expired')
+  if (order.deadline <= now) return close(order, { kind: 'expired', at: order.deadline })
   if (!accept) {
     order.answers[providerId] = 'declined'
     order.reason = reason
-    close(order, 'declined')
+    close(order, { kind: 'declined', at: now, providerId })
     return
   }
   order.answers[providerId] = 'accepted'
-  if (Object.values(order.answers).every((x) => x === 'accepted')) order.status = 'confirmed'
+  record(order, { kind: 'accepted', providerId, at: now })
+  if (Object.values(order.answers).every((x) => x === 'accepted')) {
+    order.status = 'confirmed'
+    record(order, { kind: 'confirmed', at: now })
+  }
 }
-export function cancel(order: Order) {
-  if (order.status === 'waiting') close(order, 'cancelled')
+export function cancel(order: Order, now: number, actor: 'guest' | 'admin' = 'guest') {
+  if (order.status !== 'waiting') return
+  if (order.deadline <= now) return close(order, { kind: 'expired', at: order.deadline })
+  close(order, { kind: 'cancelled', actor, at: now })
 }

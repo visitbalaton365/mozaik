@@ -1,7 +1,13 @@
 import { free, linesFor, type Demo, type Line, type Trip } from './model'
 
 // A partial package need not contain a room yet. Only offer conflict-free next items.
-export function availableLines(data: Demo, selected: Line[], now: number, template?: Trip['template']) {
+export function availableLines(
+  data: Demo,
+  selected: Line[],
+  now: number,
+  template?: Trip['template'],
+  allowOtherAreas = false,
+) {
   const [first] = selected
   const kinds = new Set(selected.map((line) => line.product.kind))
   const products = new Map(data.products.map((p) => [p.id, p]))
@@ -15,8 +21,8 @@ export function availableLines(data: Demo, selected: Line[], now: number, templa
     if (
       first &&
       (offer.start !== first.offer.start ||
-        provider.area !== first.provider.area ||
-        provider.region !== first.provider.region)
+        (!allowOtherAreas &&
+          (provider.area !== first.provider.area || provider.region !== first.provider.region)))
     )
       return false
     if (template === 'gastro-bike' && !['room', 'meal', 'bike'].includes(product.kind)) return false

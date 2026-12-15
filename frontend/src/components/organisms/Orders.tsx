@@ -1,3 +1,5 @@
+import { OrderLog } from '@/components/molecules/OrderLog'
+import { PhoneLink } from '@/components/molecules/ProviderPhone'
 import { ownOrders } from '@/demo/privacy'
 
 import { useI18n } from '@/lib/language'
@@ -18,7 +20,7 @@ export const labels: Record<OrderState, string> = {
   cancelled: 'Visszavonva',
   expired: 'Lejárt',
 }
-const replies = {
+export const replies = {
   pending: 'Válaszra vár',
   accepted: 'Elfogadva',
   declined: 'Elutasítva',
@@ -28,17 +30,13 @@ const replies = {
 export function Orders() {
   const { t: tr } = useI18n()
 
-  const { role, data, providerId } = useDemo()
+  const { data } = useDemo()
   const [filter, setFilter] = useState('')
-  const provider = role === 'provider'
-  const guest = role === 'guest'
-  const list = (guest ? ownOrders(data.orders) : data.orders).filter(
-    (o) => (!provider || !!o.answers[providerId]) && (!filter || o.status === filter),
-  )
+  const list = ownOrders(data.orders).filter((o) => !filter || o.status === filter)
   return (
     <section className="stack">
       <div className="headline">
-        <h1>{tr(guest ? 'Foglalásaim' : 'Megrendelések')}</h1>
+        <h1>{tr('Foglalásaim')}</h1>
         <div className="actions">
           <select
             aria-label={tr('Rendelések szűrése')}
@@ -57,11 +55,9 @@ export function Orders() {
       {!list.length && (
         <Empty>
           <h3>{tr('Nincs megjeleníthető rendelés.')}</h3>
-          {guest && (
-            <Button asChild>
-              <a href="#/">{tr('Csomagok böngészése')}</a>
-            </Button>
-          )}
+          <Button asChild>
+            <a href="#/">{tr('Csomagok böngészése')}</a>
+          </Button>
         </Empty>
       )}
       {list.map((order) => (
@@ -73,9 +69,10 @@ export function Orders() {
 
 export function OrderCard({ order }: { order: Order }) {
   const { t: tr, local, dateTime, weekend } = useI18n()
-  const { role, change, providerId } = useDemo()
+  const { role, change, providerId, data } = useDemo()
   const guest = role === 'guest'
   const provider = role === 'provider'
+  const [accept, setAccept] = useState(false)
   const [reject, setReject] = useState<string>()
   const [reason, setReason] = useState('')
   const [withdraw, setWithdraw] = useState<string>()
@@ -84,6 +81,7 @@ export function OrderCard({ order }: { order: Order }) {
       decide(byId(d.orders, id), providerId, yes, Date.now(), yes ? undefined : reason.trim()),
     )
     setReject(undefined)
+    setAccept(false)
     setReason('')
   }
   const lines = order.lines.filter((l) => !provider || l.provider.id === providerId)
@@ -117,7 +115,14 @@ export function OrderCard({ order }: { order: Order }) {
                     ) : (
                       <XCircle size={20} />
                     )}
-                    <b>{l.provider.name}</b>
+                    <div>
+                      <b>{l.provider.name}</b>
+                      {(role === 'admin' || (guest && order.status === 'confirmed')) && (
+                        <PhoneLink
+                          provider={data.providers.find((p) => p.id === l.provider.id) ?? l.provider}
+                        />
+                      )}
+                    </div>
                     <span>{tr(replies[reply])}</span>
                   </div>
                 )
@@ -145,7 +150,7 @@ export function OrderCard({ order }: { order: Order }) {
                 {order.contact.email}.
               </Notice>
             )}
-            {order.reason && !provider && (
+            {order.reason && (!provider || mine === 'declined') && (
               <p>
                 {tr('Elutasítás oka:')} {tr(order.reason)}
               </p>
@@ -155,7 +160,7 @@ export function OrderCard({ order }: { order: Order }) {
             )}
             {provider && waiting && mine === 'pending' && (
               <div className="actions mt-5">
-                <Button onClick={() => vote(order.id, true)}>
+                <Button onClick={() => setAccept(true)}>
                   <Check />
                   {tr('Elfogadom')}
                 </Button>
@@ -187,9 +192,41 @@ export function OrderCard({ order }: { order: Order }) {
             {tr('Rendelés visszavonása')}
           </button>
         )}
+        <OrderLog order={order} />
       </article>
-      {reject && (
-        <Dialog title={tr('Rendelés elutasítása')} onClose={() => setReject(undefined)}>
+      {accept && waiting && mine === 'pending' && (
+        <Dialog nested title={tr('Biztosan elfogadod a rendelést?')} onClose={() => setAccept(false)}>
+          <div className="stack confirm-body">
+            <b>
+              {order.id} · {local(order.trip.title, order.trip.titleEn)}
+            </b>
+            <p>
+              {weekend(lines[0].offer.start)} ·{' '}
+              {lines.map((l) => local(l.offer.title, l.offer.titleEn)).join(', ')}
+            </p>
+            <p>
+              {tr(
+                'Az elfogadással vállalod a felsorolt szolgáltatások teljesítését. A válaszodat utólag nem módosíthatod.',
+              )}
+            </p>
+            <div className="actions">
+              <Button variant="outline" onClick={() => setAccept(false)}>
+                {tr('Mégse')}
+              </Button>
+              <Button onClick={() => vote(order.id, true)}>{tr('Elfogadás megerősítése')}</Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+      {reject && waiting && mine === 'pending' && (
+        <Dialog
+          nested
+          title={tr('Biztosan elutasítod a rendelést?')}
+          onClose={() => {
+            setReject(undefined)
+            setReason('')
+          }}
+        >
           <form
             className="stack"
             onSubmit={(e) => {
@@ -197,18 +234,34 @@ export function OrderCard({ order }: { order: Order }) {
               vote(reject, false)
             }}
           >
+            <b>
+              {order.id} · {local(order.trip.title, order.trip.titleEn)} ·{' '}
+              {weekend(lines[0].offer.start)}
+            </b>
             <p>{tr('A teljes csomag meghiúsul, a foglalt keretek felszabadulnak.')}</p>
             <label className="field">
               {tr('Indok')}
               <textarea required value={reason} onChange={(e) => setReason(e.target.value)} />
             </label>
-            <Button disabled={!reason.trim()} variant="destructive">
-              {tr('Elutasítás megerősítése')}
-            </Button>
+            <div className="actions confirm-body">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setReject(undefined)
+                  setReason('')
+                }}
+              >
+                {tr('Mégse')}
+              </Button>
+              <Button type="submit" disabled={!reason.trim()} variant="destructive">
+                {tr('Elutasítás megerősítése')}
+              </Button>
+            </div>
           </form>
         </Dialog>
       )}
-      {withdraw && (
+      {withdraw && waiting && (
         <Dialog
           nested={role === 'admin'}
           title={tr('Visszavonod a megrendelést?')}
@@ -220,7 +273,9 @@ export function OrderCard({ order }: { order: Order }) {
             </Button>
             <Button
               onClick={() => {
-                change((d) => cancel(byId(d.orders, withdraw)))
+                change((d) =>
+                  cancel(byId(d.orders, withdraw), Date.now(), role === 'admin' ? 'admin' : 'guest'),
+                )
                 setWithdraw(undefined)
               }}
             >

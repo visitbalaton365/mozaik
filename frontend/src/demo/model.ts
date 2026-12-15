@@ -26,6 +26,7 @@ export interface Provider {
   region: Region
   area: string
   email: string
+  phone: string
   checked: boolean
 }
 export interface Product {
@@ -61,6 +62,7 @@ export interface Trip {
   items: string[]
   status: 'draft' | 'published' | 'paused'
   template?: 'gastro-bike'
+  allowOtherAreas?: boolean
 }
 export type OrderState = 'waiting' | 'confirmed' | 'declined' | 'cancelled' | 'expired'
 export interface Line {
@@ -76,7 +78,13 @@ export interface Contact {
   phone: string
   note: string
 }
+export type OrderEvent = { at: number } & (
+  | { kind: 'created' | 'confirmed' | 'expired' }
+  | { kind: 'accepted' | 'declined'; providerId: string }
+  | { kind: 'cancelled'; actor: 'admin' | 'guest' }
+)
 export interface Order {
+  events?: OrderEvent[]
   id: string
   trip: Trip
   lines: Line[]
@@ -164,7 +172,22 @@ export function free(data: Demo, offer: Offer) {
 export function capacity(data: Demo, lines: Line[]) {
   return lines.length ? Math.min(...lines.map((l) => Math.floor(free(data, l.offer) / l.quantity))) : 0
 }
-export function validate(data: Demo, ids: string[], now: number, template?: Trip['template']) {
+export function spansAreas(lines: Line[]) {
+  return lines.some(
+    ({ provider }) =>
+      provider.area !== lines[0].provider.area || provider.region !== lines[0].provider.region,
+  )
+}
+export function validateTrip(data: Demo, trip: Trip, now: number) {
+  return validate(data, trip.items, now, trip.template, trip.allowOtherAreas)
+}
+export function validate(
+  data: Demo,
+  ids: string[],
+  now: number,
+  template?: Trip['template'],
+  allowOtherAreas = false,
+) {
   const lines = linesFor(data, ids)
   if (lines.length < 2 || lines.length > 10 || new Set(ids).size !== ids.length)
     return 'Válassz 2–10 különböző felajánlást.'
@@ -178,13 +201,7 @@ export function validate(data: Demo, ids: string[], now: number, template?: Trip
     return 'A Gastro Bringa hétvégéhez egy szállás, egy vacsora és egy kerékpárbérlés szükséges.'
   if (new Set(kinds).size !== kinds.length || (kinds.includes('activity') && kinds.includes('bike')))
     return 'Két program időpontja ütközik. Válassz különböző idősávokat.'
-  if (
-    lines.some(
-      (l) =>
-        l.provider.area !== lines[0].provider.area || l.provider.region !== lines[0].provider.region,
-    )
-  )
-    return 'Csak azonos körzetből választhatsz.'
+  if (!allowOtherAreas && spansAreas(lines)) return 'Csak azonos körzetből választhatsz.'
   if (lines.some((l) => l.offer.start !== lines[0].offer.start)) return 'A dátumok nem egyeznek.'
   if (lines.some((l) => !l.offer.active || !l.product.approved || l.offer.deadline <= now))
     return 'Egy felajánlás lejárt vagy szünetel.'

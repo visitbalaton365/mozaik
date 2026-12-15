@@ -1,4 +1,5 @@
 import { useI18n } from '@/lib/language'
+import { RankingInfo } from '@/components/molecules/RankingInfo'
 import { Wave } from '@/components/atoms/Wave'
 import { useRef, useState } from 'react'
 import {
@@ -11,7 +12,7 @@ import {
   Heart,
 } from 'lucide-react'
 import { useDemo } from '@/demo/store'
-import { destination, categories, linesFor, regions, sum, validate } from '@/demo/model'
+import { destination, categories, regions, sum } from '@/demo/model'
 import { Button } from '@/components/atoms/button'
 import { TripCard } from '@/components/molecules/TripCard'
 import { clean } from '@/lib/utils'
@@ -21,21 +22,17 @@ const blank = { query: '', area: '', date: '' }
 export function Discover() {
   const { t: tr, weekend, local } = useI18n()
 
-  const { data, path, now } = useDemo()
+  const { data, path, catalogue } = useDemo()
   const saved = path[0] === 'kedvencek'
   const [form, setForm] = useState(blank)
   const [filters, setFilters] = useState(blank)
   const [sort, setSort] = useState('Ajánlott')
   const [category, setCategory] = useState('')
   const target = useRef<HTMLElement>(null)
+  const { active, recommended } = catalogue
   const trips = data.trips.filter((t) => {
-    if (
-      t.status !== 'published' ||
-      validate(data, t.items, now, t.template) ||
-      (saved && !data.favorites.includes(t.id))
-    )
-      return false
-    const lines = linesFor(data, t.items)
+    const lines = active.get(t.id)
+    if (!lines || (saved && !data.favorites.includes(t.id))) return false
     const { offer, provider } = destination(lines)
     const haystack = clean(
       [
@@ -63,11 +60,12 @@ export function Discover() {
       haystack.includes(clean(filters.query))
     )
   })
+  if (sort === 'Ajánlott') trips.sort(recommended)
   if (sort === 'Ár szerint növekvő')
-    trips.sort((a, b) => sum(linesFor(data, a.items)) - sum(linesFor(data, b.items)))
+    trips.sort((a, b) => sum(active.get(a.id)!) - sum(active.get(b.id)!))
   if (sort === 'Legkorábbi')
     trips.sort((a, b) =>
-      linesFor(data, a.items)[0].offer.start.localeCompare(linesFor(data, b.items)[0].offer.start),
+      active.get(a.id)![0].offer.start.localeCompare(active.get(b.id)![0].offer.start),
     )
   const filtered = category || filters.area || filters.query || filters.date
   function clear() {
@@ -161,16 +159,19 @@ export function Discover() {
               <h2>{tr(filtered ? 'Találatok' : 'Kiemelt csomagok')}</h2>
             )}
           </div>
-          <div className="sort">
-            <SlidersHorizontal size={17} />
-            <select aria-label={tr('Rendezés')} value={sort} onChange={(e) => setSort(e.target.value)}>
-              {['Ajánlott', 'Legkorábbi', 'Ár szerint növekvő'].map((v) => (
-                <option key={v} value={v}>
-                  {tr(v)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={16} />
+          <div className="sort-group">
+            <div className="sort">
+              <SlidersHorizontal size={17} />
+              <select aria-label={tr('Rendezés')} value={sort} onChange={(e) => setSort(e.target.value)}>
+                {['Ajánlott', 'Legkorábbi', 'Ár szerint növekvő'].map((v) => (
+                  <option key={v} value={v}>
+                    {tr(v)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} />
+            </div>
+            <RankingInfo />
           </div>
         </div>
         <div className="tabs">

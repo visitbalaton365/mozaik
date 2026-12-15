@@ -17,10 +17,12 @@ export function demoWithOrders(now = Date.now()) {
   const declined = sample('Teszt Márton', 'marton@example.com', 30)
   decide(declined, 'bike-2', false, declined.created + 60000, 'Időjárás miatt nem elérhető.')
   const confirmed = sample('Minta Anna', 'anna@example.com', 18)
-  for (const id of Object.keys(confirmed.answers)) decide(confirmed, id, true, now)
+  Object.keys(confirmed.answers).forEach((id, i) =>
+    decide(confirmed, id, true, confirmed.created + (i + 1) * 900000),
+  )
   const waiting = sample('Példa Júlia', 'julia@example.com', 2)
-  decide(waiting, 'bike-1', true, now)
-  decide(waiting, 'bike-2', true, now)
+  decide(waiting, 'bike-1', true, now - 4800000)
+  decide(waiting, 'bike-2', true, now - 2400000)
   // Different amounts, dates and states for sorting, without using the first Gastro weekend.
   const history = [
     ['wine', 'Nagy Kata', 'confirmed'],
@@ -43,10 +45,10 @@ export function demoWithOrders(now = Date.now()) {
     )
     const providers = Object.keys(order.answers)
     if (state === 'confirmed')
-      for (const id of providers) decide(order, id, true, order.created + 3600000)
+      providers.forEach((id, i) => decide(order, id, true, order.created + (i + 1) * 1200000))
     if (state === 'declined')
       decide(order, providers[0], false, order.created + 60000, 'Időjárás miatt nem elérhető.')
-    if (state === 'cancelled') cancel(order)
+    if (state === 'cancelled') cancel(order, order.created + 1800000)
   })
   expire(data, now)
   data.orders.sort((a, b) => b.created - a.created)
@@ -58,6 +60,7 @@ export function demoWithOrders(now = Date.now()) {
       'Balatonlelle',
       'Déli part',
       'napfeny@example.com',
+      '+36205550118',
     ),
   )
   data.products.push({

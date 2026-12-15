@@ -18,9 +18,10 @@ export function PrivacyText() {
           </p>
           <p>
             A szolgáltatói nézetben a vendég elérhetősége csak a végleges visszaigazolás után jelenik
-            meg. Az admin látja a rendeléseket. A letölthető CRM-listára csak önkéntes
-            marketingengedéllyel kerülhet név és e-mail-cím. Az engedély az Adatvédelem oldalon
-            visszavonható.
+            meg. A szolgáltató telefonszámát az admin és a visszaigazolt rendelés vendége látja. A napló
+            rögzíti a rendelési események időpontját és a válaszadó szolgáltatót. A letölthető
+            CRM-listára csak önkéntes marketingengedéllyel kerülhet név és e-mail-cím. Az engedély az
+            Adatvédelem oldalon visszavonható.
           </p>
           <p>
             A profilmenüben letöltheted a vendégadataidat, vagy törölheted a helyi változtatásokat. A már
@@ -40,9 +41,10 @@ export function PrivacyText() {
             data transfer or email delivery.
           </p>
           <p>
-            Provider views show guest contact details only after confirmation. Admins can view bookings.
-            The CRM download includes names and emails only for voluntary marketing opt-ins. Withdraw
-            permission on the Privacy page.
+            Provider views show guest contact details only after confirmation. Admins and confirmed
+            guests can see the provider’s phone number. Order history records timestamps and the
+            providers who responded. The CRM download includes names and emails only for voluntary
+            marketing opt-ins. Withdraw permission on the Privacy page.
           </p>
           <p>
             Use the profile menu to download your guest data or erase local changes. Files previously

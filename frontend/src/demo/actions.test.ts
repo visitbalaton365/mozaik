@@ -68,7 +68,7 @@ describe('Szolgáltatói válaszok és foglalt keretek', () => {
     decide(order, 'bike-1', true, now)
     expect(order.status).toBe('waiting')
     decide(order, 'bike-2', true, now)
-    cancel(order)
+    cancel(order, now)
     expire(data, now + 2 * DAY)
     expect(order.status).toBe('confirmed')
     expect(free(data, byId(data.offers, 'bike-2'))).toBe(8)
@@ -90,7 +90,7 @@ describe('Szolgáltatói válaszok és foglalt keretek', () => {
     publish(data, other, now)
     for (let i = 0; i < 5; i++) book(data)
     expect(() => placeOrder(data, other.id, contact, now)).toThrow(/Elfogyott/)
-    cancel(data.orders[0])
+    cancel(data.orders[0], now)
     expect(() => placeOrder(data, other.id, contact, now)).not.toThrow()
   })
   it('az elutasítás feloldja a teljes függő foglalást', () => {

@@ -7,7 +7,8 @@ import { useDemo } from '@/demo/store'
 import { byId, free, units, unitPrice, type Kind } from '@/demo/model'
 
 import { OfferForm } from '@/components/organisms/OfferForm'
-import { Orders } from '@/components/organisms/Orders'
+import { BookingTable } from './BookingTable'
+import { ProviderPhone } from '@/components/molecules/ProviderPhone'
 import { Button } from '@/components/atoms/button'
 import { Dialog } from '@/components/atoms/dialog'
 import { Field, Notice, SelectField, Empty } from '@/components/molecules/Fields'
@@ -15,8 +16,10 @@ import { Field, Notice, SelectField, Empty } from '@/components/molecules/Fields
 function ProviderDetails() {
   const { t: tr, money } = useI18n()
 
-  const { data, providerId, change } = useDemo()
+  const { data, providerId, change, catalogue } = useDemo()
+  const { usage } = catalogue
   const owner = byId(data.providers, providerId)
+  const [phone, setPhone] = useState(owner.phone?.slice(3) ?? '')
   const [edit, setEdit] = useState(false)
   const [vat, setVat] = useState<{ id: string; rate: VatRate }>()
   const selected = vat && byId(data.products, vat.id)
@@ -52,6 +55,7 @@ function ProviderDetails() {
             const p = byId(d.providers, providerId)
             p.checked = true
             p.email = String(form.get('email'))
+            p.phone = '+36' + phone
           })
           setDone(true)
         }}
@@ -66,6 +70,13 @@ function ProviderDetails() {
           type="email"
           required
           defaultValue={owner.email}
+        />
+        <ProviderPhone
+          value={phone}
+          update={(v) => {
+            setPhone(v)
+            setDone(false)
+          }}
         />
         <Button>
           <Check />
@@ -84,6 +95,9 @@ function ProviderDetails() {
               </span>
             </div>
             <Price gross={p.price} rate={p.vatRate} />
+            <small>
+              {tr('A termék aktív csomagjai')}: {usage.products.get(p.id) ?? 0}
+            </small>
             <div className="row">
               <small>{tr(p.approved ? 'Jóváhagyva' : 'Admin jóváhagyására vár')}</small>
               <button className="link text-sm" onClick={() => setVat({ id: p.id, rate: p.vatRate })}>
@@ -213,7 +227,7 @@ export function Provider() {
       {tab === 'adatok' ? (
         <ProviderDetails />
       ) : tab === 'rendelesek' ? (
-        <Orders />
+        <BookingTable />
       ) : (
         <>
           {tab === '' && (

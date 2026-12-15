@@ -27,7 +27,10 @@ export function Itinerary({
             <Icon size={22} />
             <div>
               <b>{local(offer.title, offer.titleEn)}</b>
-              <small>{provider.name}</small>
+              <small>
+                {provider.name}
+                {details && <> · {provider.town}</>}
+              </small>
               <small>{tr(slots[product.kind])}</small>
               <Price language={language} gross={line.amount} rate={product.vatRate} />
               {details && <small>{local(offer.terms, offer.termsEn)}</small>}

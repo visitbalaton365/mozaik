@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { demoWithOrders } from './examples'
+import { ranking } from './ranking'
 import { expire } from './actions'
 import { type Demo, type Role } from './model'
 
@@ -29,6 +30,7 @@ interface AppContext {
   role: Role
   providerId: string
   now: number
+  catalogue: ReturnType<typeof ranking>
   reset: () => void
 }
 const DemoContext = createContext<AppContext | null>(null)
@@ -42,6 +44,7 @@ export function DemoStore({ children }: { children: ReactNode }) {
   const [data, setData] = useState(restore)
   const current = useRef(data)
   const [now, setNow] = useState(Date.now)
+  const catalogue = useMemo(() => ranking(data, now), [data, now])
   const [hash, setHash] = useState(location.hash)
   const path = hash.slice(1).split('/').filter(Boolean)
   const role: Role = path[0] === 'admin' ? 'admin' : path[0] === 'szolgaltato' ? 'provider' : 'guest'
@@ -60,8 +63,10 @@ export function DemoStore({ children }: { children: ReactNode }) {
   }
   function change(update: (draft: Demo) => void) {
     const next = structuredClone(current.current)
-    expire(next, Date.now())
+    const time = Date.now()
+    expire(next, time)
     update(next)
+    setNow(time)
     persist(next)
   }
   function reset() {
@@ -97,7 +102,7 @@ export function DemoStore({ children }: { children: ReactNode }) {
     }
   }, [])
   return (
-    <DemoContext.Provider value={{ data, change, path, go, role, providerId, now, reset }}>
+    <DemoContext.Provider value={{ data, change, path, go, role, providerId, now, catalogue, reset }}>
       {children}
     </DemoContext.Provider>
   )

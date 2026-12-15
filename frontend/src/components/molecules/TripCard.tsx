@@ -42,6 +42,7 @@ export function TripCard({ trip }: { trip: Trip }) {
         <div className="card-img">
           <img alt="" src={cover(trip.image, data.uploads)} loading="lazy" />
           <span className="category">{tr(trip.category)}</span>
+          {amount === 0 && <span className="free-flag">{tr('Ingyenes')}</span>}
         </div>
         <div className="card-copy">
           <div className="location">

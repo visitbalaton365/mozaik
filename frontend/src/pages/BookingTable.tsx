@@ -9,42 +9,48 @@ import { Button } from '@/components/atoms/button'
 import { Dialog } from '@/components/atoms/dialog'
 import { DataTable, SearchBox, type Column } from '@/components/molecules/DataTable'
 import { SelectField } from '@/components/molecules/Fields'
-import { OrderCard, labels } from '@/components/organisms/Orders'
+import { OrderCard, labels, replies } from '@/components/organisms/Orders'
 
-const blank = { query: '', state: '', date: '', provider: '' }
+const blank = { query: '', state: '', date: '', provider: '', reply: '' }
 const arrival = (o: Order) => o.lines[0].offer.start
 const responses = (o: Order) => Object.values(o.answers).filter((a) => a === 'accepted').length
 
 export function BookingTable() {
   const { t, local, lang, dateTime, weekend, money } = useI18n()
-  const { data, change } = useDemo()
-  const manual = !!data.manualQueue
-  const orderIds = new Set(data.orders.map((o) => o.id))
+  const { data, change, role, providerId } = useDemo()
+  const provider = role === 'provider'
+  const heading = provider ? 'Megrendelések' : 'Rendelések'
+  const orders = provider ? data.orders.filter((o) => Object.hasOwn(o.answers, providerId)) : data.orders
+  const lines = (o: Order) => (provider ? o.lines.filter((l) => l.provider.id === providerId) : o.lines)
+  const canSeeGuest = (o: Order) => !provider || o.status === 'confirmed'
+  const guestName = (o: Order) => (canSeeGuest(o) ? o.contact.name : '–')
+  const manual = !provider && !!data.manualQueue
+  const orderIds = new Set(orders.map((o) => o.id))
   const queue = (data.queue ?? []).filter((id) => orderIds.has(id))
   const ranked = new Set(queue)
-  queue.push(...data.orders.map((o) => o.id).filter((id) => !ranked.has(id)))
+  queue.push(...orders.map((o) => o.id).filter((id) => !ranked.has(id)))
   const rank = new Map(queue.map((id, i) => [id, i]))
   const [filters, set] = useState(blank)
   const [selected, open] = useState<string>()
-  const current = data.orders.find((o) => o.id === selected)
+  const current = orders.find((o) => o.id === selected)
   const title = (o: Order) => local(o.trip.title, o.trip.titleEn)
   const providers = new Map(
-    data.orders.flatMap((o) => o.lines.map((l) => [l.provider.id, l.provider.name] as const)),
+    orders.flatMap((o) => o.lines.map((l) => [l.provider.id, l.provider.name] as const)),
   )
-  const dates = [...new Set(data.orders.map(arrival))].sort()
-  const list = data.orders.filter(
+  const dates = [...new Set(orders.map(arrival))].sort()
+  const list = orders.filter(
     (o) =>
       (!filters.state || o.status === filters.state) &&
       (!filters.date || arrival(o) === filters.date) &&
       (!filters.provider || !!o.answers[filters.provider]) &&
+      (!filters.reply || o.answers[providerId] === filters.reply) &&
       clean(
         [
           o.id,
-          o.contact.name,
-          o.contact.email,
+          ...(canSeeGuest(o) ? [o.contact.name, o.contact.email] : []),
           o.trip.title,
           title(o),
-          ...o.lines.map((l) => l.provider.name),
+          ...lines(o).flatMap((l) => [l.provider.name, l.offer.title, l.offer.titleEn, l.product.name]),
         ].join(' '),
       ).includes(clean(filters.query)),
   )
@@ -80,7 +86,7 @@ export function BookingTable() {
       sortBy: (o) => o.created,
       cell: (o) => <span className="keep">{dateTime(o.created)}</span>,
     },
-    { id: 'name', title: 'Vendég', sortBy: (o) => o.contact.name, cell: (o) => o.contact.name },
+    { id: 'name', title: 'Vendég', sortBy: guestName, cell: guestName },
     { id: 'title', title: 'Csomag', sortBy: title, cell: (o) => <b>{title(o)}</b> },
     {
       id: 'arrival',
@@ -90,10 +96,10 @@ export function BookingTable() {
     },
     {
       id: 'amount',
-      title: 'Összeg',
+      title: provider ? 'Saját összeg' : 'Összeg',
       align: 'right',
-      sortBy: (o) => sum(o.lines),
-      cell: (o) => <b className="keep">{money(sum(o.lines))}</b>,
+      sortBy: (o) => sum(lines(o)),
+      cell: (o) => <b className="keep">{money(sum(lines(o)))}</b>,
     },
     {
       id: 'status',
@@ -111,7 +117,9 @@ export function BookingTable() {
       sortBy: (o) => (o.status === 'waiting' ? o.deadline : Number.MAX_SAFE_INTEGER),
       cell: (o) => (o.status === 'waiting' ? <span className="keep">{dateTime(o.deadline)}</span> : '–'),
     },
-    {
+  ]
+  if (!provider)
+    columns.push({
       id: 'accepted',
       title: 'Jóváhagyás',
       sortBy: (o) => responses(o) / Object.keys(o.answers).length,
@@ -120,8 +128,28 @@ export function BookingTable() {
           {responses(o)} / {Object.keys(o.answers).length}
         </span>
       ),
-    },
-  ]
+    })
+  else {
+    columns.splice(1, 0, {
+      id: 'reply',
+      title: 'Saját válasz',
+      sortBy: (o) => t(replies[o.answers[providerId]]),
+      cell: (o) => (
+        <span
+          className={
+            'status ' +
+            (o.answers[providerId] === 'pending'
+              ? 'waiting'
+              : o.answers[providerId] === 'accepted'
+                ? 'confirmed'
+                : o.answers[providerId])
+          }
+        >
+          {t(replies[o.answers[providerId]])}
+        </span>
+      ),
+    })
+  }
   if (manual)
     columns.unshift({
       id: 'priority',
@@ -168,14 +196,14 @@ export function BookingTable() {
     download('\uFEFF' + csv, 'mozaik-rendelesek.csv', 'text/csv;charset=utf-8')
   }
   return (
-    <div className="wrap page admin-list">
+    <div className={provider ? 'stack admin-list' : 'wrap page admin-list'}>
       <div className="headline">
-        <h1>{t('Rendelések')}</h1>
+        <h1>{t(heading)}</h1>
       </div>
       <div className="admin-filters bookings-filters">
         <SearchBox
           value={filters.query}
-          label="Azonosító, vendég, csomag"
+          label={provider ? 'Azonosító, csomag, termék' : 'Azonosító, vendég, csomag'}
           onChange={(query) => set({ ...filters, query })}
         />
         <SelectField
@@ -183,7 +211,7 @@ export function BookingTable() {
           value={filters.state}
           onChange={(e) => set({ ...filters, state: e.target.value })}
         >
-          <option value="">{t('Minden állapot')}</option>
+          <option value="">{t('Összes')}</option>
           {Object.entries(labels).map(([v, label]) => (
             <option key={v} value={v}>
               {t(label)}
@@ -202,20 +230,35 @@ export function BookingTable() {
             </option>
           ))}
         </SelectField>
-        <SelectField
-          label={t('Szolgáltató')}
-          value={filters.provider}
-          onChange={(e) => set({ ...filters, provider: e.target.value })}
-        >
-          <option value="">{t('Összes')}</option>
-          {[...providers]
-            .sort((a, b) => a[1].localeCompare(b[1], lang))
-            .map(([id, name]) => (
-              <option value={id} key={id}>
-                {name}
+        {provider ? (
+          <SelectField
+            label={t('Saját válasz')}
+            value={filters.reply}
+            onChange={(e) => set({ ...filters, reply: e.target.value })}
+          >
+            <option value="">{t('Összes')}</option>
+            {Object.entries(replies).map(([v, label]) => (
+              <option key={v} value={v}>
+                {t(label)}
               </option>
             ))}
-        </SelectField>
+          </SelectField>
+        ) : (
+          <SelectField
+            label={t('Szolgáltató')}
+            value={filters.provider}
+            onChange={(e) => set({ ...filters, provider: e.target.value })}
+          >
+            <option value="">{t('Összes')}</option>
+            {[...providers]
+              .sort((a, b) => a[1].localeCompare(b[1], lang))
+              .map(([id, name]) => (
+                <option value={id} key={id}>
+                  {name}
+                </option>
+              ))}
+          </SelectField>
+        )}
         <Button
           variant="outline"
           aria-label={t('Szűrők törlése')}
@@ -232,32 +275,42 @@ export function BookingTable() {
         columns={columns}
         initialSort={{ key: 'created', desc: true }}
         open={(o) => open(o.id)}
-        caption="Rendelések"
+        caption={heading}
         filterKey={JSON.stringify([filters, manual])}
-        action={(ordered) => (
-          <div className="table-actions">
-            <Button
-              size="sm"
-              variant={manual ? 'secondary' : 'outline'}
-              aria-pressed={manual}
-              onClick={() =>
-                change((d) => {
-                  d.manualQueue = !manual
-                })
-              }
-            >
-              <ListOrdered />
-              {t(manual ? 'Oszlop szerinti rendezés' : 'Kézi sorrend')}
-            </Button>
-            <Button size="sm" disabled={!ordered.length} onClick={() => exportOrders(ordered)}>
-              <Download />
-              {t('CRM-export')}
-            </Button>
-          </div>
-        )}
+        action={
+          provider
+            ? undefined
+            : (ordered) => (
+                <div className="table-actions">
+                  <Button
+                    size="sm"
+                    variant={manual ? 'secondary' : 'outline'}
+                    aria-pressed={manual}
+                    onClick={() =>
+                      change((d) => {
+                        d.manualQueue = !manual
+                      })
+                    }
+                  >
+                    <ListOrdered />
+                    {t(manual ? 'Oszlop szerinti rendezés' : 'Kézi sorrend')}
+                  </Button>
+                  <Button size="sm" disabled={!ordered.length} onClick={() => exportOrders(ordered)}>
+                    <Download />
+                    {t('CRM-export')}
+                  </Button>
+                </div>
+              )
+        }
         detailLabel={(o) => t('Rendelés részletei') + ': ' + o.id}
       />
-      <small>{t('A CRM-export csak külön marketingengedéllyel tartalmaz nevet és e-mail-címet.')}</small>
+      <small>
+        {t(
+          provider
+            ? 'A saját összeg csak a te tételeidet tartalmazza. A vendég adatait a visszaigazolás után láthatod.'
+            : 'A CRM-export csak külön marketingengedéllyel tartalmaz nevet és e-mail-címet.',
+        )}
+      </small>
       {current && (
         <Dialog expanded title={t('Rendelés részletei')} onClose={() => open(undefined)}>
           <OrderCard order={current} />

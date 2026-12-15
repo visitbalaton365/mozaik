@@ -4,7 +4,7 @@ import { cover } from '@/lib/covers'
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, CalendarDays, UsersRound, MapPin, Copy, Check, ArrowRight } from 'lucide-react'
 import { useDemo } from '@/demo/store'
-import { destination, capacity, linesFor, sum, validate, type Trip } from '@/demo/model'
+import { destination, capacity, linesFor, sum, validateTrip, type Trip } from '@/demo/model'
 import { placeOrder } from '@/demo/actions'
 
 import { Itinerary } from '@/components/molecules/Itinerary'
@@ -24,9 +24,7 @@ export function Details({ trip }: { trip: Trip }) {
   const lines = linesFor(data, trip.items)
   const first = destination(lines)
   const issue =
-    trip.status !== 'published'
-      ? 'A csomag jelenleg nem rendelhető.'
-      : validate(data, trip.items, now, trip.template)
+    trip.status !== 'published' ? 'A csomag jelenleg nem rendelhető.' : validateTrip(data, trip, now)
   const title = weekend(first.offer.start)
   function book(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

@@ -5,6 +5,7 @@ import { cover } from '@/lib/covers'
 import { Building2, Check, ArrowRight, Database } from 'lucide-react'
 import { useDemo } from '@/demo/store'
 import { regions, type Region } from '@/demo/model'
+import { ProviderPhone } from '@/components/molecules/ProviderPhone'
 import { application } from '@/demo/seed'
 import { Button } from '@/components/atoms/button'
 import { Field, Notice, SelectField } from '@/components/molecules/Fields'
@@ -13,7 +14,14 @@ export function Registration() {
 
   const { change } = useDemo()
   const [code, setCode] = useState('MA00000001')
-  const [values, set] = useState({ company: '', name: '', town: '', region: regions[0], email: '' })
+  const [values, set] = useState({
+    company: '',
+    name: '',
+    town: '',
+    region: regions[0],
+    email: '',
+    phone: '',
+  })
   const [feedback, setFeedback] = useState('')
   const [done, setDone] = useState(false)
   function lookup() {
@@ -27,18 +35,21 @@ export function Registration() {
       town: 'Balatonfüred',
       region: 'Északi part',
       email: 'terasz@example.com',
+      phone: '205550119',
     })
     setFeedback('Mintaadatok betöltve. Ellenőrizd a mezőket!')
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const { name, company, town, region, email } = values
+    const { name, company, town, region, email, phone } = values
     if (![name, company, town, email].every((v) => v.trim())) {
       setFeedback('Tölts ki minden kötelező mezőt!')
       return
     }
     change((d) =>
-      d.applications.unshift(application(crypto.randomUUID(), name, company, town, region, email)),
+      d.applications.unshift(
+        application(crypto.randomUUID(), name, company, town, region, email, '+36' + phone),
+      ),
     )
     setDone(true)
   }
@@ -125,6 +136,7 @@ export function Registration() {
               value={values.email}
               onChange={(e) => set({ ...values, email: e.target.value })}
             />
+            <ProviderPhone value={values.phone} update={(phone) => set({ ...values, phone })} />
             <PrivacyNotice />
             <Button>
               <Building2 />
