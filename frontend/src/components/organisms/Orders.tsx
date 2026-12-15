@@ -1,3 +1,4 @@
+import { SaveCalendar } from '@/components/molecules/SaveCalendar'
 import { OrderLog } from '@/components/molecules/OrderLog'
 import { PhoneLink } from '@/components/molecules/ProviderPhone'
 import { ownOrders } from '@/demo/privacy'
@@ -84,7 +85,17 @@ export function OrderCard({ order }: { order: Order }) {
     setAccept(false)
     setReason('')
   }
-  const lines = order.lines.filter((l) => !provider || l.provider.id === providerId)
+  // Keep the booked terms and prices, but use the partner's latest contact and venue details.
+  const lines = order.lines
+    .filter((l) => !provider || l.provider.id === providerId)
+    .map((line) => {
+      const current = data.providers.find((p) => p.id === line.provider.id)
+      if (!current) return line
+      return {
+        ...line,
+        provider: { ...line.provider, phone: current.phone, serviceAddress: current.serviceAddress },
+      }
+    })
   const waiting = order.status === 'waiting'
   const mine = order.answers[providerId]
   return (
@@ -98,7 +109,10 @@ export function OrderCard({ order }: { order: Order }) {
             </small>
             <h2>{local(order.trip.title, order.trip.titleEn)}</h2>
           </div>
-          <span className={'status ' + order.status}>{tr(labels[order.status])}</span>
+          <div className="actions">
+            <span className={'status ' + order.status}>{tr(labels[order.status])}</span>
+            {guest && <SaveCalendar order={{ ...order, lines }} />}
+          </div>
         </div>
         <div className="split">
           <div>
@@ -118,9 +132,7 @@ export function OrderCard({ order }: { order: Order }) {
                     <div>
                       <b>{l.provider.name}</b>
                       {(role === 'admin' || (guest && order.status === 'confirmed')) && (
-                        <PhoneLink
-                          provider={data.providers.find((p) => p.id === l.provider.id) ?? l.provider}
-                        />
+                        <PhoneLink provider={l.provider} />
                       )}
                     </div>
                     <span>{tr(replies[reply])}</span>
@@ -184,7 +196,7 @@ export function OrderCard({ order }: { order: Order }) {
                 <p className="muted">{tr('Kapcsolati adatok a visszaigazolás után érhetők el.')}</p>
               )
             )}
-            <Itinerary lines={lines} />
+            <Itinerary lines={lines} navigate={guest || role === 'admin'} />
           </div>
         </div>
         {!provider && waiting && (

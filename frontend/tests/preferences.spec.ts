@@ -1,9 +1,10 @@
+import { enterDemo } from './access'
 import { expect, test } from '@playwright/test'
 
 test('mobilon a nyelv és a téma újratöltés és nézetváltás után is megmarad', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.goto('/')
+  await enterDemo(page, '/')
   await page.getByRole('button', { name: 'Sötét mód' }).click()
   await page.getByRole('button', { name: 'Switch to English' }).click()
   await page.reload()
@@ -19,7 +20,7 @@ test('mobilon a nyelv és a téma újratöltés és nézetváltás után is megm
 })
 
 test('termék rögzítésekor az utolsóként módosított összegből számolunk', async ({ page }) => {
-  await page.goto('/#/szolgaltato/bike-0/adatok')
+  await enterDemo(page, '/#/szolgaltato/bike-0/adatok')
   await page.getByRole('button', { name: 'Áfakulcs módosítása' }).click()
   await page.getByRole('combobox', { name: 'Áfakulcs' }).selectOption('AAM')
   await page.getByRole('button', { name: 'Mentés', exact: true }).click()
@@ -45,7 +46,7 @@ test('termék rögzítésekor az utolsóként módosított összegből számolun
 })
 
 test('a fordítás kiegészíti az angol fület, de megőrzi a kézi javítást', async ({ page }) => {
-  await page.goto('/#/szolgaltato/bike-0')
+  await enterDemo(page, '/#/szolgaltato/bike-0')
   await page.getByRole('button', { name: 'Új felajánlás' }).click()
   const terms = page.getByRole('textbox', { name: 'Feltételek', exact: true })
   const tab = (name: string) => page.getByRole('tab', { name }).click()
@@ -66,7 +67,7 @@ test('a fordítás kiegészíti az angol fület, de megőrzi a kézi javítást'
 test('a szolgáltató a függő minta elérhetőségét az utolsó jóváhagyás után kapja meg', async ({
   page,
 }) => {
-  await page.goto('/#/szolgaltato/bike-0/rendelesek')
+  await enterDemo(page, '/#/szolgaltato/bike-0/rendelesek')
   const rows = page.locator('tbody tr')
   await expect(rows).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'CRM-export' })).toHaveCount(0)
@@ -92,7 +93,7 @@ test('a szolgáltató a függő minta elérhetőségét az utolsó jóváhagyás
 test('a külön választható marketingengedély visszavonható és a demó helyi adatai törölhetők', async ({
   page,
 }) => {
-  await page.goto('/#/csomag/bike')
+  await enterDemo(page, '/#/csomag/bike')
   await page.getByRole('button', { name: 'Csomag megrendelése' }).click()
   const opt = page.getByRole('checkbox', { name: /Kérek híreket/ })
   await expect(opt).not.toBeChecked()

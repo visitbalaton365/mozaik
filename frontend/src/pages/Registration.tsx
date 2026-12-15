@@ -4,11 +4,13 @@ import { PrivacyNotice } from '@/components/molecules/PrivacyNotice'
 import { cover } from '@/lib/covers'
 import { Building2, Check, ArrowRight, Database } from 'lucide-react'
 import { useDemo } from '@/demo/store'
-import { regions, type Region } from '@/demo/model'
+import { regions } from '@/demo/model'
+import { sampleAddresses } from '@/demo/locations'
+import { LocationFields, locationDraft, readLocations } from '@/components/molecules/LocationFields'
 import { ProviderPhone } from '@/components/molecules/ProviderPhone'
 import { application } from '@/demo/seed'
 import { Button } from '@/components/atoms/button'
-import { Field, Notice, SelectField } from '@/components/molecules/Fields'
+import { Field, Notice } from '@/components/molecules/Fields'
 export function Registration() {
   const { t: tr } = useI18n()
 
@@ -17,11 +19,11 @@ export function Registration() {
   const [values, set] = useState({
     company: '',
     name: '',
-    town: '',
     region: regions[0],
     email: '',
     phone: '',
   })
+  const [address, updateAddress] = useState(() => locationDraft())
   const [feedback, setFeedback] = useState('')
   const [done, setDone] = useState(false)
   function lookup() {
@@ -32,23 +34,36 @@ export function Registration() {
     set({
       company: 'Kék Terasz Kft.',
       name: 'Kék Terasz Apartman',
-      town: 'Balatonfüred',
       region: 'Északi part',
       email: 'terasz@example.com',
       phone: '205550119',
     })
+    updateAddress(locationDraft(sampleAddresses('terasz')))
     setFeedback('Mintaadatok betöltve. Ellenőrizd a mezőket!')
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const { name, company, town, region, email, phone } = values
-    if (![name, company, town, email].every((v) => v.trim())) {
+    const { name, company, region, email, phone } = values
+    const locations = readLocations(address)
+    if (!locations) {
+      setFeedback('Ellenőrizd a címeket és a koordinátákat!')
+      return
+    }
+    if (![name, company, email].every((v) => v.trim())) {
       setFeedback('Tölts ki minden kötelező mezőt!')
       return
     }
     change((d) =>
       d.applications.unshift(
-        application(crypto.randomUUID(), name, company, town, region, email, '+36' + phone),
+        application({
+          id: crypto.randomUUID(),
+          name: name.trim(),
+          company: company.trim(),
+          ...locations,
+          region,
+          email,
+          phone: '+36' + phone,
+        }),
       ),
     )
     setDone(true)
@@ -112,23 +127,12 @@ export function Registration() {
               value={values.name}
               onChange={(e) => set({ ...values, name: e.target.value })}
             />
-            <Field
-              label={tr('Település')}
-              required
-              value={values.town}
-              onChange={(e) => set({ ...values, town: e.target.value })}
+            <LocationFields
+              draft={address}
+              update={updateAddress}
+              region={values.region}
+              changeRegion={(region) => set({ ...values, region })}
             />
-            <SelectField
-              label={tr('Régió')}
-              value={values.region}
-              onChange={(e) => set({ ...values, region: e.target.value as Region })}
-            >
-              {regions.map((r) => (
-                <option key={r} value={r}>
-                  {tr(r)}
-                </option>
-              ))}
-            </SelectField>
             <Field
               type="email"
               label={tr('Kapcsolattartó e-mail-címe')}

@@ -9,6 +9,8 @@ import { Dialog } from '@/components/atoms/dialog'
 import { Button } from '@/components/atoms/button'
 import { SelectField, Notice, Empty } from '@/components/molecules/Fields'
 import { DataTable, SearchBox, type Column } from '@/components/molecules/DataTable'
+import { DirectionsLink } from '@/components/molecules/DirectionsLink'
+import { formatAddress } from '@/demo/locations'
 import { PhoneLink } from '@/components/molecules/ProviderPhone'
 import { Price } from '@/components/molecules/Price'
 
@@ -48,10 +50,19 @@ export function Partners({ section }: { section: ReviewPage }) {
               <div>
                 <h3>{p.name}</h3>
                 <small>
-                  {p.company} · {p.town} · {t(p.region)}
+                  {p.company} · {p.serviceAddress.town} · {t(p.region)}
+                </small>
+                <small>
+                  {t('Szolgáltatási cím')}: {formatAddress(p.serviceAddress)}
+                </small>
+                <small>
+                  {t('Céges cím (székhely)')}: {formatAddress(p.companyAddress)}
                 </small>
                 <small>{p.email}</small>
-                <PhoneLink provider={p} />
+                <div className="contact-links">
+                  <PhoneLink provider={p} />
+                  <DirectionsLink address={p.serviceAddress} name={p.name} />
+                </div>
               </div>
               <Button
                 onClick={() => {
@@ -120,9 +131,19 @@ function Directory() {
     (p) =>
       (!filters.check || filters.check === (p.checked ? 'yes' : 'no')) &&
       (!filters.region || p.region === filters.region) &&
-      clean([p.name, p.company, p.town, p.email, p.phone, p.id, p.area, t(p.region)].join(' ')).includes(
-        clean(filters.query),
-      ),
+      clean(
+        [
+          p.name,
+          p.company,
+          formatAddress(p.serviceAddress),
+          formatAddress(p.companyAddress),
+          p.email,
+          p.phone,
+          p.id,
+          p.area,
+          t(p.region),
+        ].join(' '),
+      ).includes(clean(filters.query)),
   )
   const columns: Column<Provider>[] = [
     {
@@ -136,8 +157,31 @@ function Directory() {
         </>
       ),
     },
-    { id: 'company', title: 'Cég', sortBy: (p) => p.company, cell: (p) => p.company },
-    { id: 'town', title: 'Település', sortBy: (p) => p.town, cell: (p) => p.town },
+    {
+      id: 'company',
+      title: 'Cég',
+      sortBy: (p) => p.company,
+      cell: (p) => (
+        <>
+          {p.company}
+          {filters.query.trim() &&
+            clean(formatAddress(p.companyAddress)).includes(clean(filters.query)) && (
+              <small>{formatAddress(p.companyAddress)}</small>
+            )}
+        </>
+      ),
+    },
+    {
+      id: 'town',
+      title: 'Település',
+      sortBy: (p) => p.serviceAddress.town,
+      cell: (p) => (
+        <>
+          {p.serviceAddress.town}
+          <small>{p.serviceAddress.street}</small>
+        </>
+      ),
+    },
     { id: 'region', title: 'Régió', sortBy: (p) => t(p.region), cell: (p) => t(p.region) },
     {
       id: 'offers',
@@ -157,7 +201,7 @@ function Directory() {
     <>
       <div className="admin-filters">
         <SearchBox
-          label="Név, cég, település vagy e-mail"
+          label="Név, cég, cím vagy e-mail"
           value={filters.query}
           onChange={(query) => set({ ...filters, query })}
         />
@@ -225,7 +269,14 @@ function ProviderCard({ provider: p, close }: { provider: Provider; close: () =>
   const facts = [
     ['Cég', p.company],
     ['Értesítési e-mail', p.email],
-    ['Település', p.town],
+    ['Szolgáltatási cím', formatAddress(p.serviceAddress)],
+    ['Céges cím (székhely)', formatAddress(p.companyAddress) || '–'],
+    [
+      'GPS-koordináták',
+      p.serviceAddress.coordinates
+        ? p.serviceAddress.coordinates.lat + ', ' + p.serviceAddress.coordinates.lng
+        : t('Cím alapján'),
+    ],
     ['Régió', t(p.region)],
     ['Körzet', p.area],
     ['Azonosító', p.id],
@@ -237,7 +288,10 @@ function ProviderCard({ provider: p, close }: { provider: Provider; close: () =>
       <div className="stack provider-card">
         <div className="row">
           <Verification checked={p.checked} />
-          <PhoneLink provider={p} />
+          <div className="contact-links">
+            <PhoneLink provider={p} />
+            <DirectionsLink address={p.serviceAddress} name={p.name} />
+          </div>
           <Button asChild>
             <a href={'#/szolgaltato/' + p.id + '/segitseg'}>
               <Building2 />

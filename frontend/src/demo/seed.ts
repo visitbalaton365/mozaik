@@ -1,3 +1,4 @@
+import { areaFor, sampleAddresses } from './locations'
 import { translate } from '../lib/messages'
 import {
   cutoff,
@@ -17,24 +18,11 @@ export const lead =
   'Fedezzétek fel Tihanyt két keréken, majd üljetek asztalhoz egy közös vacsorára! A HullámKertben két éjszakán át pihenhettek.'
 
 type Program = [name: string, provider: string, price: number, kind: Kind]
-type Sample = [
-  string,
-  string,
-  string,
-  Region,
-  Category,
-  string,
-  number,
-  number,
-  number,
-  Program,
-  Program,
-]
+type Sample = [string, string, Region, Category, string, number, number, number, Program, Program]
 const samples: Sample[] = [
   [
     'bike',
     'Gastro Bringa hétvége',
-    'Balatonfüred',
     'Északi part',
     'Aktív',
     lead,
@@ -47,7 +35,6 @@ const samples: Sample[] = [
   [
     'wine',
     'Bor és naplemente',
-    'Badacsony',
     'Északi part',
     'Gasztronómia',
     'Kóstoljatok helyi borokat a vulkanikus hegyoldalban, majd nézzétek a naplementét egy balatoni vacsora mellől.',
@@ -60,7 +47,6 @@ const samples: Sample[] = [
   [
     'spa',
     'Wellness a vízparton',
-    'Siófok',
     'Déli part',
     'Wellness',
     'Lassítsatok egy panorámás medencében, majd vacsorázzatok a parti étteremben. A szálláson erkélyes szoba vár.',
@@ -73,7 +59,6 @@ const samples: Sample[] = [
   [
     'kayak',
     'Kajakkal a nádasok között',
-    'Keszthely',
     'Nyugati medence',
     'Aktív',
     'Evezzetek be a keszthelyi öböl rejtett zugaiba vezetett túrán! Este a parti vendéglőben friss fogásokkal várnak.',
@@ -86,7 +71,6 @@ const samples: Sample[] = [
   [
     'tihany',
     'Tihanyi ízek és történetek',
-    'Tihany',
     'Északi part',
     'Kultúra',
     'Ismerjétek meg a félsziget legendáit helyi idegenvezetővel, és kóstoljatok levendulás finomságokat.',
@@ -99,7 +83,6 @@ const samples: Sample[] = [
   [
     'hike',
     'Túra a tanúhegyeken',
-    'Szigliget',
     'Északi part',
     'Aktív',
     'Gyalogtúra a bazaltorgonák között, a csúcson körpanorámával. Estére kétfős vacsorát készít a házigazda.',
@@ -132,7 +115,7 @@ export function seed(today = new Date()): Demo {
   ]
   for (const [
     i,
-    [image, title, town, region, category, description, week, base, discount, first, second],
+    [image, title, region, category, description, week, base, discount, first, second],
   ] of samples.entries()) {
     const start = weekends[week]
     const programs: Program[] = [['Kétszemélyes szoba', stays[i], base, 'room'], first, second]
@@ -140,11 +123,12 @@ export function seed(today = new Date()): Demo {
       const id = image + '-' + ix
       let provider = data.providers.find((p) => p.name === owner)
       if (!provider) {
+        const addresses = sampleAddresses(id)
         provider = {
           id,
           name: owner,
-          town,
-          area: town === 'Tihany' ? 'Balatonfüred' : town,
+          ...addresses,
+          area: areaFor(addresses.serviceAddress.town),
           region,
           company: owner.split(' ')[0] + ' Kft.',
           checked: false,
@@ -230,24 +214,6 @@ export function seed(today = new Date()): Demo {
   })
   return data
 }
-export function application(
-  id: string,
-  name: string,
-  company: string,
-  town: string,
-  region: Region,
-  email: string,
-  phone: string,
-): Provider {
-  return {
-    id,
-    name,
-    company,
-    town,
-    region,
-    email,
-    phone,
-    checked: false,
-    area: town === 'Tihany' ? 'Balatonfüred' : town,
-  }
+export function application(fields: Omit<Provider, 'checked' | 'area'>): Provider {
+  return { ...fields, checked: false, area: areaFor(fields.serviceAddress.town) }
 }

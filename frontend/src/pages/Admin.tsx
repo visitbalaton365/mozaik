@@ -115,7 +115,7 @@ function PackageList() {
               <span className={'status ' + t.status}>{tr(stateNames[t.status])}</span>
               <h3>{local(t.title, t.titleEn)}</h3>
               <small>
-                {destination(lines).provider.town} · {weekend(lines[0].offer.start)} ·{' '}
+                {destination(lines).provider.serviceAddress.town} · {weekend(lines[0].offer.start)} ·{' '}
                 {money(sum(lines))}
               </small>
               {scores.has(t.id) && (
@@ -183,7 +183,7 @@ function PackageList() {
               <div className="grow">
                 <b>{local(offer.title, offer.titleEn)}</b>
                 <small>
-                  {provider.name} · {provider.town}
+                  {provider.name} · {provider.serviceAddress.town}
                 </small>
                 <small>
                   {weekend(offer.start)} · {money(amount)} {tr('2 főre')}

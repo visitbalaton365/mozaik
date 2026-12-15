@@ -1,0 +1,165 @@
+main.welcome {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1.26fr) minmax(465px, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'lake bar' 'lake form' 'lake note';
+  background: var(--surface);
+  color: var(--blue);
+}
+.welcome-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(24px, 3.2vw, 65px) clamp(28px, 4vw, 86px);
+  gap: 20px;
+}
+.welcome-lake {
+  position: relative;
+  grid-area: lake;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  padding: clamp(36px, 5.5vw, 120px);
+  padding-bottom: clamp(70px, 10vh, 150px);
+  background:
+    linear-gradient(to top, #092355da, #09235566 32%, transparent 64%),
+    url('/images/balaton.webp') 75% center / cover;
+}
+.welcome-lake p {
+  color: white;
+  font-size: clamp(36px, 4.35vw, 90px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.welcome-lake .wave {
+  color: var(--surface);
+  bottom: -1px;
+}
+.welcome-form {
+  grid-area: form;
+  align-self: center;
+  width: min(400px, calc(100% - 88px));
+  justify-self: center;
+  padding-block: 30px 64px;
+}
+.preview-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--highlight);
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--ice);
+  border-radius: 30px;
+  padding: 7px 13px;
+}
+.welcome-form h1 {
+  margin-block: 20px 10px;
+  font-size: clamp(34px, 3vw, 42px);
+}
+.welcome-form p {
+  color: var(--muted);
+  font-size: 17px;
+  max-width: 32ch;
+}
+.welcome-form label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 30px 0 7px;
+}
+.welcome-input {
+  position: relative;
+}
+.welcome-input input {
+  height: 52px;
+  padding: 0 56px 0 16px;
+  font-size: 17px;
+  color: var(--color-foreground);
+}
+.welcome-input .icon-btn {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  color: var(--muted);
+  width: 40px;
+  height: 40px;
+}
+.welcome-input .icon-btn:hover {
+  background: var(--ice);
+  color: var(--highlight);
+}
+.welcome-form [role='alert'] {
+  display: block;
+  color: var(--error);
+  font-size: 14px;
+  margin-top: 8px;
+}
+.welcome-form [data-slot='button'] {
+  width: 100%;
+  margin-top: 22px;
+  justify-content: center;
+  gap: 12px;
+  font-size: 16px;
+  min-height: 52px;
+}
+.welcome-note {
+  grid-area: note;
+  justify-self: center;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 16px 0 32px;
+}
+@media (max-width: 860px) {
+  main.welcome {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bar' 'lake' 'form' 'note';
+    grid-template-rows: auto clamp(174px, 28dvh, 310px) 1fr auto;
+  }
+  .welcome-bar {
+    padding: 16px clamp(20px, 5vw, 40px);
+  }
+  .welcome-lake {
+    background-position: 72% 55%;
+    padding: 0 6vw 33px;
+  }
+  .welcome-lake p {
+    font-size: clamp(26px, 5.2vw, 42px);
+  }
+  .welcome-form {
+    padding: 26px 0 32px;
+    width: min(410px, calc(100% - 48px));
+  }
+  .welcome-form h1 {
+    font-size: 30px;
+    margin-block: 13px 8px;
+  }
+  .welcome-form p {
+    font-size: 16px;
+    max-width: none;
+  }
+  .welcome-form label {
+    margin-top: 20px;
+  }
+  .welcome-note {
+    padding: 8px 0 23px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 860px) and (max-height: 680px) {
+  main.welcome {
+    grid-template-rows: auto 124px 1fr auto;
+  }
+  .welcome-form {
+    padding: 12px 0 22px;
+  }
+  .welcome-lake p {
+    font-size: 24px;
+  }
+  .welcome-form label {
+    margin-top: 12px;
+  }
+}

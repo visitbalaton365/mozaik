@@ -5,6 +5,7 @@ import { DemoStore, useDemo } from '@/demo/store'
 import { Layout } from '@/components/templates/Layout'
 import { Discover } from '@/pages/Discover'
 import { Privacy } from '@/pages/Privacy'
+import { DemoAccess } from '@/pages/Welcome'
 import { Registration } from '@/pages/Registration'
 import { Details } from '@/pages/Details'
 import { Orders } from '@/components/organisms/Orders'
@@ -13,6 +14,8 @@ import { Provider } from '@/pages/Provider'
 import './styles.css'
 import './theme.css'
 import './components/templates/admin.css'
+import './components/templates/welcome.css'
+import './components/templates/locations.css'
 
 function Screen() {
   const { t: tr } = useI18n()
@@ -47,11 +50,13 @@ function Screen() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <DisplayProvider>
-      <DemoStore>
-        <Layout>
-          <Screen />
-        </Layout>
-      </DemoStore>
+      <DemoAccess>
+        <DemoStore>
+          <Layout>
+            <Screen />
+          </Layout>
+        </DemoStore>
+      </DemoAccess>
     </DisplayProvider>
   </StrictMode>,
 )

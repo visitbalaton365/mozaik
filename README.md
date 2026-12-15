@@ -2,7 +2,7 @@
 
 Balatoni turisztikai csomagkészítő. A szolgáltató a szabad szobáit vagy programjait ajánlja fel, az admin ellenőrzi a csomagjavaslatot, a vendég pedig egy helyen követi a partnerek válaszait.
 
-A **kétnyelvű UI-demó** magyarul és angolul is használható. A felület kizárólag helyi mintaadatokkal működik. Nincs szüksége API-ra, Firebase-projektre vagy belépési adatokra. A profilváltás bemutatófunkció, nem jogosultság-ellenőrzés. Nem indul valódi foglalás, fizetés, e-mail, NTAK-, SSO-, CRM- vagy AI-hívás. Csak mintaadatokat használj.
+A **kétnyelvű UI-demó** magyarul és angolul is használható. A felület kizárólag helyi mintaadatokkal működik. Nincs szüksége API-ra, Firebase-projektre vagy felhasználói fiókra. A profilváltás bemutatófunkció, nem jogosultság-ellenőrzés. Nem indul valódi foglalás, fizetés, e-mail, NTAK-, SSO-, CRM- vagy AI-hívás. Csak mintaadatokat használj.
 
 ## Indítás
 
@@ -18,6 +18,14 @@ Nyisd meg a Vite által kiírt címet (alapesetben http://localhost:5173). A sze
 - **Küldhető demó:** `npm run demo` elkészíti a `dist/Mozaik_demo.html` fájlt. Letöltés után közvetlenül megnyitható böngészőben, a képek és betűkészletek is benne vannak. Ez a fájl nem telepíthető PWA-ként.
 - **Telepíthető alkalmazás:** `npm run build`, majd `npm run preview`. Nyisd meg a helyi címet, majd válaszd a lábléc **Alkalmazás telepítése** gombját vagy a böngésző menüjét. iOS-en Safari → Megosztás → Főképernyőhöz adás. Első betöltéskor a service worker helyben tárolja az alkalmazás fájljait. A PWA-hoz localhost vagy HTTPS kell.
 - **Hosztolás:** a `firebase.json` a `frontend/dist` mappát szolgálja ki a webhely gyökerében. Ugyanez a statikus tartalom saját HTTPS-szerveren is kiszolgálható. Ne gyorsítótárazd hosszú időre az `index.html` és `sw.js` fájlt. Nincs rögzített GCP-projekt vagy automatikus élesítés.
+
+## Belépés, útvonal és naptár
+
+A nyitóoldal a bemutató közös jelszavát kéri közvetlenül megnyitott csomag- és adminlinkeknél is. Belépés után a kért oldal nyílik meg. A fül újratöltéskor megjegyzi a belépést. A **Profil → Kilépés a demóból** visszazárja a bemutatót, a próbarendelések megmaradnak. A jelszó ellenőrzése a böngészőben történik, a forrás nyilvános. Ez csak a véletlen megnyitás ellen szolgál.
+
+- **Szolgáltatói regisztráció → NTAK-minta betöltése** vagy **Szolgáltató → Adatlap:** a szolgáltatási cím a vendég úti célja, a céges cím a székhely. Egyezés esetén elég egy jelölőnégyzet. Az admin mindkettőt látja és keresheti. A helyszínhez GPS-koordinátapár adható meg ponttal vagy vesszővel. Címmódosításkor a korábbi koordináták törlődnek. A címek és a térképpontok fiktív minták; a Google Maps automatikus címlekérése még nincs bekötve.
+- **Vendég → Csomag részletei / Foglalásaim:** a térképtűs **Navigáció** a program saját helyszínére indít útvonaltervezést a Google Térképen. Elsőként a koordinátákat használja, ezek hiányában a teljes szolgáltatási címet. A foglalás a szolgáltató legutóbb mentett helyszínét mutatja, az ár és a feltételek a megrendeléskor rögzített értékek maradnak.
+- **Foglalásaim → Gastro Bringa hétvége → Naptárba mentés:** a már visszaigazolt mintán azonnal kipróbálható. A **Google Naptár** előre kitöltött eseményt nyit, a **Naptárfájl letöltése (.ics)** internet nélkül is működik. A teljes péntek–vasárnapi hétvége egy esemény, helyszíne a szállás. A leírásban szerepelnek a programok, az időpontok, a címek és a navigációs linkek. A mentett esemény egyszeri másolat, később nem frissül automatikusan.
 
 ## Gyors körbevezetés
 
@@ -47,7 +55,7 @@ A jobb felső profilmenüben válts **Admin** szerepre. Keskeny kijelzőn az old
 - **Rendelési napló:** a megnyitott rendelésen az események időrendben láthatók a leadástól a döntéseken át a visszaigazolásig, elutasításig, visszavonásig vagy lejáratig. Az admin a szolgáltató neve alatti telefongombbal nyithatja meg a tárcsázót. A demóban ezek mintaszámok.
 - **Rendelések:** az induló 13 mintarendelés között név, azonosító, e-mail, szolgáltató és csomag alapján kereshetsz. Az állapot, időpont és szolgáltató szűrő kombinálható. Az oszlopfejléc ismételt kattintásra megfordítja a rendezést. A **Határidő** oszlop növekvő rendezése a legsürgősebb függő ügyeket veszi előre. A **Kézi sorrend** nyilai a találatok között mozgatnak, a sorrend a munkamenetben megmarad. A sor vagy a végén lévő nyíl a teljes rendelést nyitja meg. A CRM-export az összes szűrt sort tartalmazza a kiválasztott sorrendben, oldaltól függetlenül.
 - **Jelentkezések**, **Termékellenőrzések**, **Szolgáltatók:** külön oldalak. A piros pont az adott lista első megnyitásáig látszik, új elem érkezésekor visszatér. A megtekintés önmagában nem jóváhagyás. A demóhoz egy függő jelentkezés és egy ellenőrzésre váró termék tartozik.
-- **Szolgáltatók:** keresés név, cég, kapcsolati cím vagy település alapján, szűrés régió és adatellenőrzés szerint. A 17 szolgáltatót tartalmazó táblázat és a rendeléslista 5, 10, 25 vagy 50 soronként lapozható. Kattints a szolgáltatóra a törzsadatokhoz, a termékekhez és a felajánlásokhoz. A **Szolgáltatói nézet** az adott partnerhez visz, az **Adminisztrátori segítség** sáv jelzi, kinek a nézetében dolgozol.
+- **Szolgáltatók:** keresés név, cég, e-mail, telefon, szolgáltatási cím vagy székhely alapján, szűrés régió és adatellenőrzés szerint. A 17 szolgáltatót tartalmazó táblázat és a rendeléslista 5, 10, 25 vagy 50 soronként lapozható. Kattints a szolgáltatóra a törzsadatokhoz, a termékekhez és a felajánlásokhoz. A **Szolgáltatói nézet** az adott partnerhez visz, az **Adminisztrátori segítség** sáv jelzi, kinek a nézetében dolgozol.
 
 ## Bemutató: Gastro Bringa hétvége
 

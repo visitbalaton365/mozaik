@@ -1,4 +1,5 @@
 import { byId, DAY } from './model'
+import { sampleAddresses } from './locations'
 import { seed, application } from './seed'
 import { cancel, decide, expire, placeOrder } from './actions'
 
@@ -53,15 +54,15 @@ export function demoWithOrders(now = Date.now()) {
   expire(data, now)
   data.orders.sort((a, b) => b.created - a.created)
   data.applications.push(
-    application(
-      'napfeny',
-      'Napfény Panzió',
-      'Napfény Vendéglátó Kft.',
-      'Balatonlelle',
-      'Déli part',
-      'napfeny@example.com',
-      '+36205550118',
-    ),
+    application({
+      id: 'napfeny',
+      name: 'Napfény Panzió',
+      company: 'Napfény Vendéglátó Kft.',
+      ...sampleAddresses('napfeny'),
+      region: 'Déli part',
+      email: 'napfeny@example.com',
+      phone: '+36205550118',
+    }),
   )
   data.products.push({
     id: 'wine-lunch',

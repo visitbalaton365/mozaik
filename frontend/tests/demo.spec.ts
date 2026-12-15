@@ -1,3 +1,4 @@
+import { enterDemo } from './access'
 import { expect, test, type Page } from '@playwright/test'
 
 async function role(page: Page, name: 'Admin' | 'Vendég' | 'Szolgáltató') {
@@ -9,7 +10,7 @@ const click = (page: Page, name: string) => page.getByRole('button', { name, exa
 const follow = (page: Page, name: string) => page.getByRole('link', { name, exact: true }).click()
 
 test('a szabad szobától a három partner által elfogadott foglalásig', async ({ page }) => {
-  await page.goto('/')
+  await enterDemo(page, '/')
   await role(page, 'Szolgáltató')
   await follow(page, 'Adatok ellenőrzése')
   await click(page, 'Adatok megerősítése')
@@ -33,6 +34,7 @@ test('a szabad szobától a három partner által elfogadott foglalásig', async
   const booking = page.getByRole('article').filter({ hasText: 'Füredi próbahétvége' })
   const status = booking.locator('.status')
   await expect(status).toHaveText('Szolgáltatói jóváhagyásra vár')
+  await expect(booking.getByRole('button', { name: 'Naptárba mentés' })).toHaveCount(0)
   await role(page, 'Szolgáltató')
   await follow(page, 'Rendelések')
   async function approve(expected: string) {
@@ -57,11 +59,12 @@ test('a szabad szobától a három partner által elfogadott foglalásig', async
   await page.reload()
   await expect(booking.getByText(/A foglalásod végleges/)).toBeVisible()
   await expect(booking.getByText('Elfogadva', { exact: true })).toHaveCount(3)
+  await expect(booking.getByRole('button', { name: 'Naptárba mentés' })).toBeVisible()
 })
 
 test('mobilon ékezetmentes keresés, kedvencek, NTAK-minta és partner ellenőrzése', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
+  await enterDemo(page, '/')
   await page.getByPlaceholder('Csomag, élmény vagy település').fill('siofok')
   await click(page, 'Keresés')
   await expect(page.getByRole('link', { name: 'Gastro Bringa hétvége' })).toHaveCount(0)
@@ -73,6 +76,8 @@ test('mobilon ékezetmentes keresés, kedvencek, NTAK-minta és partner ellenőr
   await follow(page, 'Szolgáltatóknak')
   await click(page, 'NTAK-minta betöltése')
   await expect(page.getByLabel('Cégnév')).toHaveValue('Kék Terasz Kft.')
+  await page.getByLabel('Megegyezik a szolgáltatási címmel').check()
+  await expect(page.getByLabel('Utca, házszám')).toHaveCount(1)
   const phone = page.getByRole('textbox', { name: 'Kapcsolattartó telefonszáma' })
   await expect(phone).toHaveValue('205550119')
   await phone.fill('12345')
@@ -84,6 +89,7 @@ test('mobilon ékezetmentes keresés, kedvencek, NTAK-minta és partner ellenőr
   await follow(page, 'Ellenőrzés adminként')
   const application = page.getByRole('article').filter({ hasText: 'Kék Terasz Apartman' })
   await expect(application.locator('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+36205550199')
+  await expect(application.getByText(/Kék terasz köz 5/)).toHaveCount(2)
   await application.getByRole('button', { name: 'Partner jóváhagyása' }).click()
   await expect(application).toHaveCount(0)
   await click(page, 'Menü')
@@ -103,7 +109,7 @@ test('a telepíthető kiadás hálózat nélkül is betölthető, külső API n�
     if (!req.url().startsWith(baseURL + '/') || ['xhr', 'fetch'].includes(req.resourceType()))
       requests.push(req.url())
   })
-  await page.goto('/')
+  await enterDemo(page, '/')
   await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready

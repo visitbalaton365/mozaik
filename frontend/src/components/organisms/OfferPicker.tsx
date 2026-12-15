@@ -50,7 +50,7 @@ export function OfferPicker({
           offer.title,
           offer.titleEn,
           provider.name,
-          provider.town,
+          provider.serviceAddress.town,
           provider.area,
           t(provider.region),
           t(productKinds[product.kind]),
@@ -198,7 +198,7 @@ export function OfferPicker({
                 <div>
                   <b>{title}</b>
                   <small>
-                    {l.provider.name} · {l.provider.town}
+                    {l.provider.name} · {l.provider.serviceAddress.town}
                   </small>
                   <UsageLabel offer={l.offer} usage={usage} />
                 </div>

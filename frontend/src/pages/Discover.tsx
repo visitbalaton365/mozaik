@@ -47,7 +47,7 @@ export function Discover() {
           l.offer.titleEn,
           l.product.name,
           l.provider.name,
-          l.provider.town,
+          l.provider.serviceAddress.town,
           l.provider.region,
           tr(l.provider.region),
         ]),

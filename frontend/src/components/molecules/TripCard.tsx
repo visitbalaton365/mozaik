@@ -47,7 +47,7 @@ export function TripCard({ trip }: { trip: Trip }) {
         <div className="card-copy">
           <div className="location">
             <MapPin size={16} />
-            {first.provider.town} <span>·</span> {tr(first.provider.region)}
+            {first.provider.serviceAddress.town} <span>·</span> {tr(first.provider.region)}
           </div>
           <h3>{local(trip.title, trip.titleEn)}</h3>
           <div className="facts">

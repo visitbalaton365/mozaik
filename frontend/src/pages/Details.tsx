@@ -87,7 +87,7 @@ export function Details({ trip }: { trip: Trip }) {
           </div>
           <div className="location">
             <MapPin size={16} />
-            {first.provider.town} · {tr(first.provider.region)}
+            {first.provider.serviceAddress.town} · {tr(first.provider.region)}
           </div>
           <h1>{local(trip.title, trip.titleEn)}</h1>
           <div className="facts">

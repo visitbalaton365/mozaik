@@ -1,3 +1,4 @@
+import { enterDemo } from './access'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +12,7 @@ test('világos mód sötét rendszeren is fehér háttérrel jelenik meg a list�
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.setViewportSize({ width: 768, height: 900 })
-  await page.goto('/#/admin/rendelesek')
+  await enterDemo(page, '/#/admin/rendelesek')
   await button(page, 'Világos mód').click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -27,7 +28,7 @@ test('világos mód sötét rendszeren is fehér háttérrel jelenik meg a list�
 test('rendeléslista: lapozás, rendezés, részletek, szűrt export és tartós kézi sorrend', async ({
   page,
 }) => {
-  await page.goto('/#/admin/rendelesek')
+  await enterDemo(page, '/#/admin/rendelesek')
   const rows = page.locator('tbody tr')
   await expect(rows).toHaveCount(10)
   await button(page, 'Következő oldal').click()
@@ -65,7 +66,7 @@ test('rendeléslista: lapozás, rendezés, részletek, szűrt export és tartós
 test('a három külön oldal értesítései olvasásra eltűnnek, az új partner ismét jelez és az admin át tud lépni', async ({
   page,
 }) => {
-  await page.goto('/#/admin')
+  await enterDemo(page, '/#/admin')
   const forPage = (name: string) => nav(page, name).locator('.new-indicator')
   for (const name of ['Jelentkezések', 'Termékellenőrzések', 'Szolgáltatók'])
     await expect(forPage(name)).toBeVisible()
@@ -85,8 +86,12 @@ test('a három külön oldal értesítései olvasásra eltűnnek, az új partner
   await button(page, 'Partner jóváhagyása').click()
   await expect(forPage('Szolgáltatók')).toBeVisible()
   await nav(page, 'Szolgáltatók').click()
-  await page.getByRole('searchbox').fill('napfeny')
+  const search = page.getByRole('searchbox')
+  await search.fill('napfeny')
   const row = page.locator('tbody tr')
+  await expect(row).toHaveCount(2)
+  await expect(row.filter({ hasText: 'Víztükör Spa' })).toContainText('Napfény köz 5.')
+  await search.fill('napfeny@')
   await expect(row).toHaveCount(1)
   await row.click()
   const card = page.getByRole('dialog')
@@ -104,7 +109,7 @@ test('a három külön oldal értesítései olvasásra eltűnnek, az új partner
 test('a csomaghoz csak illeszkedő termékeket adunk hozzá, saját borítóval, újratöltés után is', async ({
   page,
 }) => {
-  await page.goto('/#/admin')
+  await enterDemo(page, '/#/admin')
   await button(page, 'Javaslat ellenőrzése').click()
   await button(page, 'Termékek hozzáadása').click()
   const picker = page.getByRole('dialog', { name: 'Termékek hozzáadása' })

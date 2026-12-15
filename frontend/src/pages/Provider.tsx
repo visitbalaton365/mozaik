@@ -8,6 +8,8 @@ import { byId, free, units, unitPrice, type Kind } from '@/demo/model'
 
 import { OfferForm } from '@/components/organisms/OfferForm'
 import { BookingTable } from './BookingTable'
+import { areaFor, formatAddress } from '@/demo/locations'
+import { LocationFields, locationDraft, readLocations } from '@/components/molecules/LocationFields'
 import { ProviderPhone } from '@/components/molecules/ProviderPhone'
 import { Button } from '@/components/atoms/button'
 import { Dialog } from '@/components/atoms/dialog'
@@ -19,6 +21,9 @@ function ProviderDetails() {
   const { data, providerId, change, catalogue } = useDemo()
   const { usage } = catalogue
   const owner = byId(data.providers, providerId)
+  const [address, updateAddress] = useState(() => locationDraft(owner))
+  const [region, setRegion] = useState(owner.region)
+  const [addressError, setAddressError] = useState(false)
   const [phone, setPhone] = useState(owner.phone?.slice(3) ?? '')
   const [edit, setEdit] = useState(false)
   const [vat, setVat] = useState<{ id: string; rate: VatRate }>()
@@ -48,11 +53,23 @@ function ProviderDetails() {
     <div className="split">
       <form
         className="stack panel"
+        onChange={() => {
+          setDone(false)
+          setAddressError(false)
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           const form = new FormData(e.currentTarget)
+          const locations = readLocations(address)
+          if (!locations) {
+            setAddressError(true)
+            return
+          }
           change((d) => {
             const p = byId(d.providers, providerId)
+            Object.assign(p, locations)
+            p.area = areaFor(locations.serviceAddress.town)
+            p.region = region
             p.checked = true
             p.email = String(form.get('email'))
             p.phone = '+36' + phone
@@ -63,7 +80,12 @@ function ProviderDetails() {
         <h2>{tr('Szolgáltatói adatok')}</h2>
         <Field label={tr('Cég')} value={owner.company} readOnly />
         <Field label={tr('Szolgáltató')} value={owner.name} readOnly />
-        <Field label={tr('Helyszín')} value={owner.town + ' · ' + tr(owner.region)} readOnly />
+        <LocationFields
+          draft={address}
+          update={updateAddress}
+          region={region}
+          changeRegion={setRegion}
+        />
         <Field
           label={tr('Értesítési e-mail')}
           name="email"
@@ -78,6 +100,7 @@ function ProviderDetails() {
             setDone(false)
           }}
         />
+        {addressError && <Notice error>{tr('Ellenőrizd a címeket és a koordinátákat!')}</Notice>}
         <Button>
           <Check />
           {tr('Adatok megerősítése')}
@@ -242,7 +265,7 @@ export function Provider() {
               </div>
               {!owner.checked && (
                 <Notice>
-                  {owner.company} · {owner.town} · {owner.email}{' '}
+                  {owner.company} · {formatAddress(owner.serviceAddress)} · {owner.email}{' '}
                   <a className="link" href={'#/' + base + '/adatok'}>
                     {tr('Adatok ellenőrzése')} <ArrowRight size={16} />
                   </a>

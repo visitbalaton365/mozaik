@@ -18,11 +18,24 @@ export const slots: Record<Kind, string> = {
   activity: 'Szombat 10 óra, 2 fő',
 }
 export type Kind = keyof typeof units
+export interface Address {
+  postalCode: string
+  town: string
+  street: string
+}
+export interface Coordinates {
+  lat: number
+  lng: number
+}
+export interface ServiceAddress extends Address {
+  coordinates?: Coordinates
+}
 export interface Provider {
   id: string
   name: string
   company: string
-  town: string
+  serviceAddress: ServiceAddress
+  companyAddress: Address
   region: Region
   area: string
   email: string

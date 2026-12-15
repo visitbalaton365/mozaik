@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { demoWithOrders } from './examples'
+import { restoreAddresses } from './locations'
 import { ranking } from './ranking'
 import { expire } from './actions'
 import { type Demo, type Role } from './model'
@@ -12,6 +13,9 @@ function restore() {
     if (raw) {
       const data: Demo = JSON.parse(raw)
       if (data.offers.some((o) => o.deadline > Date.now())) {
+        data.providers.forEach(restoreAddresses)
+        data.applications.forEach(restoreAddresses)
+        for (const order of data.orders) for (const line of order.lines) restoreAddresses(line.provider)
         expire(data, Date.now())
         return data
       }

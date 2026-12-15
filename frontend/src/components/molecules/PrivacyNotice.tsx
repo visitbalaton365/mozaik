@@ -24,6 +24,12 @@ export function PrivacyText() {
             Adatvédelem oldalon visszavonható.
           </p>
           <p>
+            A vendég a szolgáltatási címet látja. A céges székhelyet csak az admin és a szolgáltató
+            láthatja. A navigáció a helyszínt nyitja meg a Google Térképen. A Google Naptár linkje a
+            csomag címét, időpontját és a programok helyszíneit továbbítja. Az .ics fájlt helyben
+            készítjük.
+          </p>
+          <p>
             A profilmenüben letöltheted a vendégadataidat, vagy törölheted a helyi változtatásokat. A már
             letöltött fájlokat külön kell törölnöd.
           </p>
@@ -45,6 +51,11 @@ export function PrivacyText() {
             guests can see the provider’s phone number. Order history records timestamps and the
             providers who responded. The CRM download includes names and emails only for voluntary
             marketing opt-ins. Withdraw permission on the Privacy page.
+          </p>
+          <p>
+            Guests see service locations. Only providers and admins can see registered offices.
+            Directions open the venue in Google Maps. The Google Calendar link shares the package title,
+            dates and itinerary with Google. The .ics file is created locally.
           </p>
           <p>
             Use the profile menu to download your guest data or erase local changes. Files previously

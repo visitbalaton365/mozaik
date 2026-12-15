@@ -507,6 +507,44 @@ const english: Record<string, string> = {
     'By accepting, you commit to providing the listed services. You cannot change your response later.',
   'Elfogadás megerősítése': 'Confirm acceptance',
   'Biztosan elutasítod a rendelést?': 'Are you sure you want to decline this order?',
+  'Kilépés a demóból': 'Exit demo',
+  'Zártkörű bemutató': 'Private preview',
+  'Belépés a demóba': 'Enter the demo',
+  'A Mozaik kipróbálásához add meg a bemutató jelszavát.':
+    'Enter the preview password to explore Mozaik.',
+  Jelszó: 'Password',
+  'Jelszó elrejtése': 'Hide password',
+  'Jelszó megjelenítése': 'Show password',
+  'Hibás jelszó. Próbáld újra!': 'Incorrect password. Please try again.',
+  Belépés: 'Enter',
+  Irányítószám: 'Postcode',
+  'Négyjegyű irányítószám': 'Four-digit postcode',
+  'Utca, házszám': 'Street and house number',
+  'Szolgáltatási cím': 'Service address',
+  'Ezt a címet látják a vendégek. Ide vezet a navigáció.':
+    'Guests see this address and use it for directions.',
+  'GPS-koordináták': 'GPS coordinates',
+  '(opcionális)': '(optional)',
+  Szélesség: 'Latitude',
+  Hosszúság: 'Longitude',
+  'Mindkét koordinátát add meg. Szélesség: −90 és 90 között, hosszúság: −180 és 180 között.':
+    'Enter both coordinates. Latitude must be between −90 and 90 and longitude between −180 and 180.',
+  'Ha nincs koordináta, a térkép a címet használja. Címmódosításkor a korábbi koordináták törlődnek.':
+    'Without coordinates, the map uses the address. Changing the address clears the old coordinates.',
+  'Céges cím (székhely)': 'Registered office',
+  'Megegyezik a szolgáltatási címmel': 'Same as service address',
+  'Ellenőrizd a címeket és a koordinátákat!': 'Check both addresses and the coordinates.',
+  'Név, cég, cím vagy e-mail': 'Name, company, address or email',
+  'Cím alapján': 'Use the address',
+  Navigáció: 'Directions',
+  'Útvonaltervezés a Google Térképen': 'Get directions in Google Maps',
+  'Naptárba mentés': 'Add to calendar',
+  'A teljes hétvége egy eseményként kerül a naptáradba. A leírásban megtalálod a programok időpontját, címét és a navigációs linkeket.':
+    'Your weekend is saved as one event. The description includes the times, addresses and directions for each activity.',
+  'Google Naptár': 'Google Calendar',
+  'Naptárfájl letöltése (.ics)': 'Download calendar file (.ics)',
+  'A fájlt az Apple Naptárban, az Outlookban és más naptárakban is megnyithatod.':
+    'Open the file in Apple Calendar, Outlook or another calendar app.',
 }
 export function translate(text: string, language: Language) {
   return language === 'en' && Object.hasOwn(english, text) ? english[text] : text

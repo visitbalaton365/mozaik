@@ -95,7 +95,8 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
           />
           <h2>{english ? trip.titleEn : trip.title}</h2>
           <p>
-            {selected?.provider.town} · {selected && weekend(selected.offer.start)} {tr('· 2 fő, 2 éj')}
+            {selected?.provider.serviceAddress.town} · {selected && weekend(selected.offer.start)}{' '}
+            {tr('· 2 fő, 2 éj')}
           </p>
           <p>{english ? trip.descriptionEn : trip.description}</p>
           <Itinerary lines={lines} details language={editingLang} />
@@ -183,7 +184,7 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
                 <div>
                   <b>{local(offer.title, offer.titleEn)}</b>
                   <small>
-                    {provider.name} · {provider.town} · {tr(slots[product.kind])}
+                    {provider.name} · {provider.serviceAddress.town} · {tr(slots[product.kind])}
                   </small>
                   <UsageLabel offer={offer} usage={usage} />
                 </div>

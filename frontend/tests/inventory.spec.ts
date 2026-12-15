@@ -1,8 +1,9 @@
+import { enterDemo } from './access'
 import { test, expect, type Page } from '@playwright/test'
 const click = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).click()
 
 test('a sorrend magyarázata és a szüneteltetés hatása az elérhető felajánlásokra', async ({ page }) => {
-  await page.goto('/')
+  await enterDemo(page, '/')
   await click(page, 'Hogyan áll össze az ajánlott sorrend?')
   await expect(page.getByRole('dialog')).toContainText('1,5 − 0,15 = 1,35')
   await click(page, 'Értem')
@@ -35,7 +36,7 @@ test('a sorrend magyarázata és a szüneteltetés hatása az elérhető felajá
 })
 
 test('kézi körzetváltás után a csomag közzétehető és rendelhető marad', async ({ page }) => {
-  await page.goto('/#/admin')
+  await enterDemo(page, '/#/admin')
   await click(page, 'Javaslat ellenőrzése')
   await click(page, 'Termékek hozzáadása')
   const picker = page.getByRole('dialog', { name: 'Termékek hozzáadása' })
@@ -53,7 +54,9 @@ test('kézi körzetváltás után a csomag közzétehető és rendelhető marad'
   await page.goto('/')
   await page.getByRole('link', { name: 'Séta és pihenés Tihanyban' }).click()
   await expect(page.getByText('Ebéd a déli parton')).toBeVisible()
-  await expect(page.getByText('Nádas Étterem · Siófok')).toBeVisible()
+  const lunch = page.locator('.line').filter({ hasText: 'Nádas Étterem' })
+  await expect(lunch).toContainText('8600 Siófok, Nádas sétány 11.')
+  await expect(lunch.getByRole('link', { name: /Navigáció: Nádas Étterem/ })).toBeVisible()
   await click(page, 'Csomag megrendelése')
   await page.getByRole('checkbox', { name: /Elfogadom/ }).check()
   await click(page, 'Megrendelés elküldése')
@@ -66,7 +69,7 @@ test('mobilos elutasítás: a megszakított döntés kimarad a naplóból, admin
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/#/szolgaltato/bike-0/rendelesek')
+  await enterDemo(page, '/#/szolgaltato/bike-0/rendelesek')
   await page.getByRole('combobox', { name: 'Állapot' }).selectOption('waiting')
   await page.locator('tbody tr').click()
   await click(page, 'Elutasítom')

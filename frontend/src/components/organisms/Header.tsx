@@ -14,8 +14,7 @@ import {
   Compass,
   Building2,
   Store,
-  Moon,
-  Sun,
+  LogOut,
   Shield,
   UserPlus,
   PackageCheck,
@@ -24,25 +23,34 @@ import { useDemo } from '@/demo/store'
 import { hasNew, reviewPages } from '@/demo/admin'
 import { byId } from '@/demo/model'
 import { Dialog } from '@/components/atoms/dialog'
-import { Flag } from '@/components/atoms/Flag'
+import { DisplayControls } from '@/components/molecules/DisplayControls'
+import { useLockDemo } from '@/lib/demoAccess'
 import { Button } from '@/components/atoms/button'
 
-export function Brand() {
+export function Brand({ staticLogo = false }: { staticLogo?: boolean } = {}) {
   const { t: tr } = useI18n()
 
-  return (
-    <a className="brand" href="#/" aria-label={tr('Mozaik kezdőlap')}>
+  const logo = (
+    <>
       <img src="/icons/mozaik.svg" width="65" height="48" alt="" />
       <span>
         <strong>Mozaik</strong>
         <small>VisitBalaton365</small>
       </span>
+    </>
+  )
+  return staticLogo ? (
+    <div className="brand">{logo}</div>
+  ) : (
+    <a className="brand" href="#/" aria-label={tr('Mozaik kezdőlap')}>
+      {logo}
     </a>
   )
 }
 
 export function Header() {
-  const { t: tr, lang, theme, switchLanguage, switchTheme } = useI18n()
+  const { t: tr } = useI18n()
+  const lock = useLockDemo()
 
   const { data, role, path, providerId, go, reset } = useDemo()
   const [confirm, setConfirm] = useState(false)
@@ -118,26 +126,7 @@ export function Header() {
         </nav>
         <div className="top-tools">
           {role === 'guest' && <div className="partner-nav">{partners}</div>}
-          <div className="preferences">
-            <button
-              className="lang-button"
-              lang={lang === 'hu' ? 'en' : 'hu'}
-              aria-label={lang === 'hu' ? 'Switch to English' : 'Váltás magyarra'}
-              title={lang === 'hu' ? 'English' : 'Magyar'}
-              onClick={switchLanguage}
-            >
-              <Flag lang={lang === 'hu' ? 'en' : 'hu'} />
-              <span>{lang === 'hu' ? 'EN' : 'HU'}</span>
-            </button>
-            <button
-              className="theme-button"
-              onClick={switchTheme}
-              title={theme === 'dark' ? tr('Világos mód') : tr('Sötét mód')}
-              aria-label={theme === 'dark' ? tr('Világos mód') : tr('Sötét mód')}
-            >
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={19} />}
-            </button>
-          </div>
+          <DisplayControls />
           <Menu.Root>
             <Menu.Trigger className="profile" aria-label={tr('Profilváltás:') + ' ' + tr(active.label)}>
               <span className="avatar">{tr('MA')}</span>
@@ -169,6 +158,10 @@ export function Header() {
                 <Menu.Item className="menu-item" onSelect={() => setConfirm(true)}>
                   <RotateCcw size={18} />
                   {tr('Demó alaphelyzetbe')}
+                </Menu.Item>
+                <Menu.Item className="menu-item" onSelect={lock}>
+                  <LogOut size={18} />
+                  {tr('Kilépés a demóból')}
                 </Menu.Item>
               </Menu.Content>
             </Menu.Portal>
