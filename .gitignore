@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+*.local
+*.tsbuildinfo
+serviceAccount*.json
+firebase-adminsdk*.json
+.firebase/
+playwright-report/
+test-results/
+.DS_Store

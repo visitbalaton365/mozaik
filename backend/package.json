@@ -1,0 +1,20 @@
+{
+  "name": "@mozaik/backend",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "test": "vitest run test",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/server.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.1",
+    "mongodb": "^7.0.0",
+    "mysql2": "^3.15.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0"
+  }
+}
