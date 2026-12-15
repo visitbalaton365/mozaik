@@ -1,11 +1,12 @@
 import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react'
-import { seed } from './seed'
+import { demoWithOrders } from './examples'
 import { expire } from './actions'
 import { type Demo, type Role } from './model'
 
-const dataKey = 'mozaik:v1'
+const dataKey = 'mozaik:v2'
 function restore() {
   try {
+    sessionStorage.removeItem('mozaik:v1')
     const raw = sessionStorage.getItem(dataKey)
     if (raw) {
       const data: Demo = JSON.parse(raw)
@@ -17,7 +18,7 @@ function restore() {
   } catch {
     /* Private browsing may disable storage. */
   }
-  return seed()
+  return demoWithOrders()
 }
 
 interface AppContext {
@@ -64,7 +65,15 @@ export function DemoStore({ children }: { children: ReactNode }) {
     persist(next)
   }
   function reset() {
-    persist(seed())
+    const next = demoWithOrders()
+    current.current = next
+    setData(next)
+    try {
+      sessionStorage.removeItem(dataKey)
+      sessionStorage.removeItem('mozaik:v1')
+    } catch {
+      /* In-memory state was cleared. */
+    }
     go('')
   }
   useEffect(() => {

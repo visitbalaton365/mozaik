@@ -1,16 +1,23 @@
+import { useI18n } from '@/lib/language'
 import { cover } from '@/lib/covers'
 import { ArrowUpRight, CalendarDays, Heart, MapPin, UsersRound } from 'lucide-react'
 import { useDemo } from '@/demo/store'
 import { destination, linesFor, sum, type Trip } from '@/demo/model'
-import { money, weekend } from '@/lib/utils'
+
 export function Favorite({ trip }: { trip: Trip }) {
+  const { t: tr, local } = useI18n()
+
   const { data, change } = useDemo()
   const saved = data.favorites.includes(trip.id)
   return (
     <button
       aria-pressed={saved}
       className="icon-btn save"
-      aria-label={(saved ? 'Eltávolítás a kedvencekből: ' : 'Kedvencekhez: ') + trip.title}
+      aria-label={
+        tr(saved ? 'Eltávolítás a kedvencekből:' : 'Kedvencekhez:') +
+        ' ' +
+        local(trip.title, trip.titleEn)
+      }
       onClick={() =>
         change((d) => {
           d.favorites = saved ? d.favorites.filter((id) => id !== trip.id) : [...d.favorites, trip.id]
@@ -22,6 +29,8 @@ export function Favorite({ trip }: { trip: Trip }) {
   )
 }
 export function TripCard({ trip }: { trip: Trip }) {
+  const { t: tr, money, weekend, local } = useI18n()
+
   const { data } = useDemo()
   const lines = linesFor(data, trip.items)
   const first = destination(lines)
@@ -29,30 +38,31 @@ export function TripCard({ trip }: { trip: Trip }) {
   const total = lines.reduce((n, l) => n + l.product.price * 2, 0)
   return (
     <article className="travel-card">
-      <a href={'#/csomag/' + trip.id} aria-label={trip.title}>
+      <a href={'#/csomag/' + trip.id} aria-label={local(trip.title, trip.titleEn)}>
         <div className="card-img">
           <img alt="" src={cover(trip.image)} loading="lazy" />
-          <span className="category">{trip.category}</span>
+          <span className="category">{tr(trip.category)}</span>
         </div>
         <div className="card-copy">
           <div className="location">
             <MapPin size={16} />
-            {first.provider.town} <span>·</span> {first.provider.region}
+            {first.provider.town} <span>·</span> {tr(first.provider.region)}
           </div>
-          <h3>{trip.title}</h3>
+          <h3>{local(trip.title, trip.titleEn)}</h3>
           <div className="facts">
             <span>
               <CalendarDays />
               {weekend(first.offer.start)}
             </span>
             <span>
-              <UsersRound />2 fő, 2 éj
+              <UsersRound />
+              {tr('2 fő, 2 éj')}
             </span>
           </div>
           <div className="price-line">
             <div>
               <strong>{money(amount)}</strong> {total > amount && <del>{money(total)}</del>}
-              <small>Teljes csomagár 2 főre</small>
+              <small>{tr('Teljes csomagár 2 főre')}</small>
             </div>
             <span className="icon-btn more">
               <ArrowUpRight size={21} />

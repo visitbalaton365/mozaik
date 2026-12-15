@@ -2,7 +2,7 @@
 
 Balatoni turisztikai csomagkészítő. A szolgáltató a szabad szobáit vagy programjait ajánlja fel, az admin ellenőrzi a csomagjavaslatot, a vendég pedig egy helyen követi a partnerek válaszait.
 
-Ez az első, magyar nyelvű **UI-demó**. A felület kizárólag helyi mintaadatokkal működik. Nincs szüksége API-ra, Firebase-projektre vagy belépési adatokra. A profilváltás bemutatófunkció, nem jogosultság-ellenőrzés. Nem indul valódi foglalás, fizetés, e-mail, NTAK-, SSO-, CRM- vagy AI-hívás. Csak mintaadatokat használj.
+A **kétnyelvű UI-demó** magyarul és angolul is használható. A felület kizárólag helyi mintaadatokkal működik. Nincs szüksége API-ra, Firebase-projektre vagy belépési adatokra. A profilváltás bemutatófunkció, nem jogosultság-ellenőrzés. Nem indul valódi foglalás, fizetés, e-mail, NTAK-, SSO-, CRM- vagy AI-hívás. Csak mintaadatokat használj.
 
 ## Indítás
 
@@ -19,13 +19,22 @@ Nyisd meg a Vite által kiírt címet (alapesetben http://localhost:5173). A sze
 - **Telepíthető alkalmazás:** `npm run build`, majd `npm run preview`. Nyisd meg a helyi címet, majd válaszd a lábléc **Alkalmazás telepítése** gombját vagy a böngésző menüjét. iOS-en Safari → Megosztás → Főképernyőhöz adás. Első betöltéskor a service worker helyben tárolja az alkalmazás fájljait. A PWA-hoz localhost vagy HTTPS kell.
 - **Hosztolás:** a `firebase.json` a `frontend/dist` mappát szolgálja ki a webhely gyökerében. Ugyanez a statikus tartalom saját HTTPS-szerveren is kiszolgálható. Ne gyorsítótárazd hosszú időre az `index.html` és `sw.js` fájlt. Nincs rögzített GCP-projekt vagy automatikus élesítés.
 
+## Gyors körbevezetés
+
+- **Fejléc:** a kis zászló a célnyelvet mutatja. A nap/hold gombbal váltható a világos és sötét mód. Elsőre a rendszer témája érvényesül. A nyelv és a kézzel kiválasztott téma újratöltés után is megmarad.
+- **Szolgáltató → Adatlap:** az **Új termék** ablakban töltsd ki a nettó vagy a bruttó árat, majd válassz áfakulcsot. Például 10 000 Ft nettó és 27% mellett a bruttó 12 700 Ft. A legutóbb szerkesztett összeg a kiindulópont. A 0% és az alanyi adómentesség (AAM) külön opció. A meglévő termék áfakulcsának módosítása megtartja a bruttó árat és a korábbi rendelések pillanatképét. A mintakulcsok szemléltetnek, a rendszer nem végez adóbesorolást.
+- **Szolgáltató → Új felajánlás:** a Magyar fülön írd a feltételekhez: „20% előleg szükséges. Ingyenes parkolás.” Az English fülön megjelenik az angol változat. Mindkét irány működik. Kézi javítást csak megerősítés után ír felül az újrafordítás. A cím és a feltételek mindkét nyelven kötelezők. Az admin a csomag címét és bevezetőjét szintén két fülön szerkesztheti.
+- **Fordítás:** a `frontend/src/demo/translate.ts` helyben kezeli a mintamondatokat, azon túl a böngésző már elérhető nyelvi modelljét használhatja. Ismeretlen szövegnél, modell hiányában kézi kiegészítést kér. A Google Translate API még nincs bekötve. Később az `OfferTranslator` felület mögé kerülhet a szerveres megoldás.
+- **Szolgáltató → Rendelések:** három megjelölt mintát találsz a HullámKertnél. Az egyiknél már csak a szállás válasza hiányzik. A másik kettő visszaigazolt és elutasított. A minták egy későbbi hétvége készletét használják. A vendég a saját mintafoglalását látja.
+- **Profil → Adatvédelem:** saját vendégadatok letöltése, önkéntes marketingengedély visszavonása, helyi törlés. A CSV-ben csak az engedélyezett rendeléseknél szerepel név és e-mail. A [demó adatkezelése és az élesítés feltételei](docs/adatvedelem.md) külön dokumentumban olvashatók.
+
 ## Bemutató: Gastro Bringa hétvége
 
 1. **Vendég:** nézd meg a hat előkészített csomagot, keress településre, szűrj időpontra, régióra vagy kategóriára. A szívvel mentheted a kedvenceket. Egy későbbi hétvégére már van nyilvános Gastro Bringa ajánlat.
 2. **Profil → Szolgáltató:** a HullámKert Vendégháznál ellenőrizd az adatokat, majd válaszd az **Új felajánlás** gombot. Az első felkínált hétvégén hagyd meg a 10 szobát és a 20% kedvezményt. A feltételek szabadon szerkeszthetők (pl. külön egyeztetett előleg). Aktiváld a felajánlást.
 3. **Ellenőrzés adminként:** a rendszer ugyanarra a hétvégére, a Balatonfüred–Tihany körzetben vacsorát és kerékpárbérlést talál. Nyisd meg a legfelső **Javaslat ellenőrzése** gombot. Nézd meg az előnézetet, szerkeszd a címet vagy a bevezetőt, majd **Jóváhagyás és közzététel**. A minta bevezető szöveg előre megírt. Az admin kézzel is összeállíthat és szüneteltethet csomagot.
 4. **Profil → Vendég:** válaszd az első, újonnan közzétett csomagot, és küldd el a megrendelést a mintanévvel, a feltételek elfogadása után. A **Foglalásaim** oldalon három válaszra vársz.
-5. **Profil → Szolgáltató → Rendelések:** fogadd el a saját részt. Az **Aktív szolgáltató** listában válts előbb a VasMacska Étteremre, majd a KékÖböl Bringakölcsönzőre. A név melletti feladatszám mutatja, hol vár még válasz. Két igen után a foglalás még függőben van.
+5. **Profil → Szolgáltató → Rendelések:** az új rendelésen (nem a „Mintarendelés” jelölésűn) fogadd el a saját részt. Az **Aktív szolgáltató** listában válts előbb a VasMacska Étteremre, majd a KékÖböl Bringakölcsönzőre. A név melletti feladatszám mutatja, hol vár még válasz. Két igen után a foglalás még függőben van.
 6. **Vendég → Foglalásaim:** a harmadik igen után jelenik meg a végleges visszaigazolás. Az admin a Rendelések oldalon CSV-t tölthet le a szűrt listáról. Egy második próbán teszteld az indokolt elutasítást vagy a függő rendelés visszavonását.
 
 **Szolgáltatói regisztráció:** a Szolgáltatóknak oldalon az `MA00000001` demóazonosító és az **NTAK-minta betöltése** előtölti a szerkeszthető adatokat. Kézi adatbevitel is lehetséges. Az admin a Partnerek alatt hagyja jóvá a jelentkezést, majd az adatlapon felvett új termékeket.
@@ -40,6 +49,8 @@ Nyisd meg a Vite által kiírt címet (alapesetben http://localhost:5173). A sze
 | **Teljes ár két főre** | **118 000 Ft helyett** | **101 200 Ft** |
 
 A minta hat gördülő péntek–vasárnapi időponttal, két főre, egy szobával és két éjszakával dolgozik. Az azonos körzetet adatok határozzák meg, GPS nélkül. Az automatikus sablonhoz szállás, vacsora és kerékpár kell. Kézi csomagban az ebéd és vacsora külön időpontban szerepelhet. A demó egy egész hétvégére vállalt szobakeretet kezel.
+
+Az árak bruttó összegek. A 20%-os kedvezménnyel két éjszakára a szállás bruttó 67 200 Ft. A példában 5% áfával ebből 64 000 Ft a nettó összeg és 3 200 Ft az áfa. A kalkulátor egész forintra kerekít, az áfa a bruttó és a nettó különbsége. Minden tétel saját kulccsal számol.
 
 Tíz kerékpár mellett legfeljebb öt kétfős csomag foglalható. Ugyanaz a felajánlás több csomagban is közös keretet használ. A javaslat nem tart fenn helyet, a megrendelés igen. A rendelés az akkori árakat, tartalmat és feltételeket őrzi. Egy szolgáltató egyszer dönt az összes saját tételéről. A válaszadási határidő 24 óra vagy a legkorábbi értékesítési határidő, amelyik hamarabb eljön. Elutasítás, lejárat vagy visszavonás esetén minden függő keret felszabadul. Ez helyi szimuláció; nincs többfelhasználós készletkezelés.
 
@@ -70,8 +81,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-A Vitest a párosítást, árakat, készletet, határidőket, jóváhagyást és adapterválasztást vizsgálja. Az adaptertesztekhez nincs szükség élő adatbázisra, adatbázis-műveleteket külső szerveren nem futtatnak. A Playwright a lefordított felületet használja, automatikusan indítja a preview szervert a 4173-as porton. Már telepített Chromiumhoz állítsd be a `CHROMIUM_PATH` változót. A forgatókönyvek a teljes foglalást, a mobilos partnerregisztrációt és az offline újratöltést fedik le.
+A Vitest a párosítást, árakat, készletet, határidőket, jóváhagyást és adapterválasztást vizsgálja. Az adaptertesztekhez nincs szükség élő adatbázisra, adatbázis-műveleteket külső szerveren nem futtatnak. A Playwright a lefordított felületet használja, automatikusan indítja a preview szervert a 4173-as porton. Már telepített Chromiumhoz állítsd be a `CHROMIUM_PATH` változót. A forgatókönyvek a teljes foglalást, a mobilos partnerregisztrációt, az offline újratöltést, a témát, a nyelvváltást, a fordítást, az áfaszámítást, a mintaadatok láthatóságát és a hozzájárulás visszavonását fedik le.
 
 ## Arculat és források
 
-Az arculati referencia a [VisitBalaton365 DMSZ](https://dmsz.visitbalaton365.hu/). A képek generált illusztrációk, a nevek és ajánlatok bemutatóadatok. A Wonder Unit Sans betűkészlet licence: [SIL OFL](frontend/public/fonts/OFL.txt). Az adaptált [shadcn/ui](https://ui.shadcn.com/) komponensek licence: [MIT](frontend/SHADCN-LICENSE). A projekt saját licence a [LICENSE](LICENSE) fájlban található.
+A hullámos SVG-elválasztó referenciája a [VisitBalaton365 DMSZ](https://dmsz.visitbalaton365.hu/). A Mozaik jel a [VisitBalaton365](https://visitbalaton365.hu/) fejlécében található vitorlás motívum átdolgozása. A képek generált illusztrációk, a nevek és ajánlatok bemutatóadatok. A Wonder Unit Sans betűkészlet licence: [SIL OFL](frontend/public/fonts/OFL.txt). Az adaptált [shadcn/ui](https://ui.shadcn.com/) komponensek licence: [MIT](frontend/SHADCN-LICENSE). A projekt saját licence a [LICENSE](LICENSE) fájlban található.

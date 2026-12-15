@@ -1,3 +1,4 @@
+import { useI18n } from '@/lib/language'
 import { useState } from 'react'
 import { DropdownMenu as Menu } from 'radix-ui'
 import {
@@ -13,24 +14,33 @@ import {
   Compass,
   Building2,
   Store,
+  Moon,
+  Sun,
+  Shield,
 } from 'lucide-react'
 import { useDemo } from '@/demo/store'
 import { byId } from '@/demo/model'
 import { Dialog } from '@/components/atoms/dialog'
+import { Flag } from '@/components/atoms/Flag'
 import { Button } from '@/components/atoms/button'
 
 export function Brand() {
+  const { t: tr } = useI18n()
+
   return (
-    <a className="brand" href="#/" aria-label="Mozaik kezdőlap">
-      <img src="/icons/mozaik.svg" width="43" height="43" alt="" />
+    <a className="brand" href="#/" aria-label={tr('Mozaik kezdőlap')}>
+      <img src="/icons/mozaik.svg" width="65" height="48" alt="" />
       <span>
-        Mozaik<small>VisitBalaton365</small>
+        <strong>Mozaik</strong>
+        <small>VisitBalaton365</small>
       </span>
     </a>
   )
 }
 
 export function Header() {
+  const { t: tr, lang, theme, switchLanguage, switchTheme } = useI18n()
+
   const { data, role, path, providerId, go, reset } = useDemo()
   const [confirm, setConfirm] = useState(false)
   const [phoneMenu, setPhoneMenu] = useState(false)
@@ -76,62 +86,90 @@ export function Header() {
       aria-current={current === href || (!href && path[0] === 'csomag') ? 'page' : undefined}
     >
       <Icon size={18} />
-      {title}
+      {tr(title)}
     </a>
   ))
   const partners = (
     <a href="#/partnereknek" className="partner-link" onClick={() => setPhoneMenu(false)}>
       <Store size={18} />
-      Szolgáltatóknak
+      {tr('Szolgáltatóknak')}
     </a>
   )
   return (
     <header className="top">
       <div className="wrap top-inner">
         <Brand />
-        <nav className="desktop-nav" aria-label="Főmenü">
+        <nav className="desktop-nav" aria-label={tr('Főmenü')}>
           {nav}
         </nav>
         <div className="top-tools">
           {role === 'guest' && <div className="partner-nav">{partners}</div>}
+          <div className="preferences">
+            <button
+              className="lang-button"
+              lang={lang === 'hu' ? 'en' : 'hu'}
+              aria-label={lang === 'hu' ? 'Switch to English' : 'Váltás magyarra'}
+              title={lang === 'hu' ? 'English' : 'Magyar'}
+              onClick={switchLanguage}
+            >
+              <Flag lang={lang === 'hu' ? 'en' : 'hu'} />
+              <span>{lang === 'hu' ? 'EN' : 'HU'}</span>
+            </button>
+            <button
+              className="theme-button"
+              onClick={switchTheme}
+              title={theme === 'dark' ? tr('Világos mód') : tr('Sötét mód')}
+              aria-label={theme === 'dark' ? tr('Világos mód') : tr('Sötét mód')}
+            >
+              {theme === 'dark' ? <Sun size={20} /> : <Moon size={19} />}
+            </button>
+          </div>
           <Menu.Root>
-            <Menu.Trigger className="profile" aria-label={'Profilváltás: ' + active.label}>
-              <span className="avatar">MA</span>
+            <Menu.Trigger className="profile" aria-label={tr('Profilváltás:') + ' ' + tr(active.label)}>
+              <span className="avatar">{tr('MA')}</span>
               <span className="profile-text">
                 <strong>Minta Anna</strong>
-                <small>{active.label}</small>
+                <small>{tr(active.label)}</small>
               </span>
               <ChevronDown size={16} />
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Content align="end" sideOffset={12} collisionPadding={12} className="profile-menu">
-                <Menu.Label className="eyebrow px-3 py-2">Demóprofil váltása</Menu.Label>
+                <Menu.Label className="eyebrow px-3 py-2">{tr('Demóprofil váltása')}</Menu.Label>
                 {scopes.map((s) => (
                   <Menu.Item className="menu-item" key={s.role} onSelect={() => go(s.link)}>
                     <s.icon size={18} />
-                    {s.label}
+                    {tr(s.label)}
                     {role === s.role && <Check size={18} className="ml-auto" />}
                   </Menu.Item>
                 ))}
                 <Menu.Separator className="my-2 border-t border-input" />
                 <Menu.Item className="menu-item" onSelect={() => go('partnereknek')}>
                   <Building2 size={18} />
-                  Szolgáltatói regisztráció
+                  {tr('Szolgáltatói regisztráció')}
+                </Menu.Item>
+                <Menu.Item className="menu-item" onSelect={() => go('adatvedelem')}>
+                  <Shield size={18} />
+                  {tr('Adatvédelem')}
                 </Menu.Item>
                 <Menu.Item className="menu-item" onSelect={() => setConfirm(true)}>
                   <RotateCcw size={18} />
-                  Demó alaphelyzetbe
+                  {tr('Demó alaphelyzetbe')}
                 </Menu.Item>
               </Menu.Content>
             </Menu.Portal>
           </Menu.Root>
-          <button className="nav-toggle icon-btn" aria-label="Menü" onClick={() => setPhoneMenu(true)}>
+          <button
+            className="nav-toggle icon-btn"
+            aria-label={tr('Menü')}
+            onClick={() => setPhoneMenu(true)}
+          >
             <MenuIcon />
           </button>
         </div>
       </div>
       {phoneMenu && (
-        <Dialog title="Menü" onClose={() => setPhoneMenu(false)}>
+        <Dialog title={tr('Menü')} onClose={() => setPhoneMenu(false)}>
           <nav className="mobile-nav">
             {nav}
             {partners}
@@ -139,11 +177,15 @@ export function Header() {
         </Dialog>
       )}
       {confirm && (
-        <Dialog title="Demó visszaállítása" onClose={() => setConfirm(false)}>
-          <p>Az ebben a böngészőfülben létrehozott foglalások, felajánlások és módosítások törlődnek.</p>
+        <Dialog title={tr('Demó visszaállítása')} onClose={() => setConfirm(false)}>
+          <p>
+            {tr(
+              'Az ebben a böngészőfülben létrehozott foglalások, felajánlások és módosítások törlődnek.',
+            )}
+          </p>
           <div className="actions mt-6">
             <Button variant="outline" onClick={() => setConfirm(false)}>
-              Mégse
+              {tr('Mégse')}
             </Button>
             <Button
               onClick={() => {
@@ -151,7 +193,7 @@ export function Header() {
                 setConfirm(false)
               }}
             >
-              Visszaállítás
+              {tr('Visszaállítás')}
             </Button>
           </div>
         </Dialog>

@@ -1,12 +1,14 @@
+import { useI18n } from '@/lib/language'
 import { useState, type FormEvent } from 'react'
 import { byId, cutoff, unitPrice, units } from '@/demo/model'
-import { normalTerms } from '@/demo/seed'
+import { BilingualOffer } from './BilingualOffer'
+import { Price } from '@/components/molecules/Price'
 import { addOffer } from '@/demo/actions'
 import { useDemo } from '@/demo/store'
 import { Dialog } from '@/components/atoms/dialog'
 import { Field, Notice, SelectField } from '@/components/molecules/Fields'
 import { Button } from '@/components/atoms/button'
-import { money, weekend } from '@/lib/utils'
+
 function localInput(ts: number) {
   const d = new Date(ts)
   return new Date(ts - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
@@ -18,6 +20,8 @@ export function OfferForm({
   onClose: () => void
   onSuccess: (match: boolean) => void
 }) {
+  const { t: tr, money, weekend } = useI18n()
+
   const { data, providerId, change } = useDemo()
   const catalogue = data.products.filter((p) => p.provider === providerId && p.approved)
   const [selected, setSelected] = useState(catalogue[0].id)
@@ -26,10 +30,19 @@ export function OfferForm({
   const [deadline, setDeadline] = useState(localInput(cutoff(date)))
   const [error, setError] = useState('')
   const product = byId(catalogue, selected)
-  const net = unitPrice(product.price, Number(discount))
+  const gross = unitPrice(product.price, Math.max(0, Math.min(100, Number(discount))))
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
+    const read = (name: string) => String(form.get(name) ?? '').trim()
+    const copy = {
+      title: read('title'),
+      titleEn: read('titleEn'),
+      terms: read('terms'),
+      termsEn: read('termsEn'),
+    }
+    if (Object.values(copy).some((v) => !v))
+      return setError('Mindkét nyelven töltsd ki a címet és a feltételeket!')
     try {
       let matched = false
       change((d) => {
@@ -43,7 +56,7 @@ export function OfferForm({
             capacity: Number(form.get('capacity')),
             deadline: new Date(deadline).getTime(),
             active: true,
-            terms: String(form.get('terms')),
+            ...copy,
           },
           Date.now(),
         )
@@ -54,22 +67,22 @@ export function OfferForm({
     }
   }
   return (
-    <Dialog title="Új felajánlás" onClose={onClose} wide>
+    <Dialog title={tr('Új felajánlás')} onClose={onClose} wide>
       <form onSubmit={submit} className="stack">
         <SelectField
-          label="Jóváhagyott termék"
+          label={tr('Jóváhagyott termék')}
           value={selected}
           onChange={(e) => setSelected(e.target.value)}
         >
           {catalogue.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name} · {money(p.price)} / {units[p.kind]}
+              {tr(p.name)} · {money(p.price)} / {tr(units[p.kind])}
             </option>
           ))}
         </SelectField>
         <div className="field-grid">
           <SelectField
-            label="Hétvége"
+            label={tr('Hétvége')}
             value={date}
             onChange={(e) => {
               setDate(e.target.value)
@@ -84,13 +97,13 @@ export function OfferForm({
           </SelectField>
           <Field
             required
-            label="Értékesítési határidő"
+            label={tr('Értékesítési határidő')}
             type="datetime-local"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
           />
           <Field
-            label={'Keret (' + units[product.kind] + ')'}
+            label={tr('Keret') + ' (' + tr(units[product.kind]) + ')'}
             required
             type="number"
             min={1}
@@ -99,7 +112,7 @@ export function OfferForm({
             name="capacity"
           />
           <Field
-            label="Kedvezmény (%)"
+            label={tr('Kedvezmény (%)')}
             required
             type="number"
             min={0}
@@ -111,22 +124,21 @@ export function OfferForm({
         </div>
         <div className="row price-review">
           <span>
-            {money(net)} / {units[product.kind]}
+            {money(gross)} / {tr(units[product.kind])}
           </span>
           <b>
-            {money(2 * net)} / {product.kind === 'room' ? '2 éj' : '2 fő'}
+            {money(2 * gross)} / {tr(product.kind === 'room' ? '2 éj' : '2 fő')}
           </b>
         </div>
-        <label className="field">
-          Feltételek
-          <textarea required name="terms" maxLength={400} defaultValue={normalTerms} />
-        </label>
+        <Price gross={gross * 2} rate={product.vatRate} />
+        <BilingualOffer product={product} />
         <Notice>
-          A rendszer azonos körzetben és időpontban keres mellé illő ajánlatokat. Az admin teszi közzé a
-          csomagot. Minden rendelésről külön dönthetsz.
+          {tr(
+            'A rendszer azonos körzetben és időpontban keres mellé illő ajánlatokat. Az admin teszi közzé a csomagot. Minden rendelésről külön dönthetsz.',
+          )}
         </Notice>
-        {error && <Notice error>{error}</Notice>}
-        <Button>Felajánlás aktiválása</Button>
+        {error && <Notice error>{tr(error)}</Notice>}
+        <Button>{tr('Felajánlás aktiválása')}</Button>
       </form>
     </Dialog>
   )

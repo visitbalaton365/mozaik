@@ -1,19 +1,25 @@
+import { useI18n, DisplayProvider } from '@/lib/language'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { DemoStore, useDemo } from '@/demo/store'
 import { Layout } from '@/components/templates/Layout'
 import { Discover } from '@/pages/Discover'
+import { Privacy } from '@/pages/Privacy'
 import { Registration } from '@/pages/Registration'
 import { Details } from '@/pages/Details'
 import { Orders } from '@/components/organisms/Orders'
 import { Admin } from '@/pages/Admin'
 import { Provider } from '@/pages/Provider'
 import './styles.css'
+import './theme.css'
 
 function Screen() {
+  const { t: tr } = useI18n()
+
   const { path, data, role, providerId } = useDemo()
   if (role === 'admin') return <Admin />
   if (role === 'provider') return <Provider key={providerId} />
+  if (path[0] === 'adatvedelem') return <Privacy />
   if (path[0] === 'partnereknek') return <Registration />
   if (path[0] === 'foglalasok')
     return (
@@ -27,9 +33,9 @@ function Screen() {
       <Details trip={trip} />
     ) : (
       <div className="wrap page">
-        <h1>Ez az ajánlat nem elérhető.</h1>
+        <h1>{tr('Ez az ajánlat nem elérhető.')}</h1>
         <a href="#/" className="link">
-          Vissza a csomagokhoz
+          {tr('Vissza a csomagokhoz')}
         </a>
       </div>
     )
@@ -39,10 +45,12 @@ function Screen() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <DemoStore>
-      <Layout>
-        <Screen />
-      </Layout>
-    </DemoStore>
+    <DisplayProvider>
+      <DemoStore>
+        <Layout>
+          <Screen />
+        </Layout>
+      </DemoStore>
+    </DisplayProvider>
   </StrictMode>,
 )

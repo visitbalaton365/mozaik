@@ -34,6 +34,7 @@ export interface Product {
   name: string
   kind: Kind
   price: number
+  vatRate: import('./vat').VatRate
   approved: boolean
 }
 export interface Offer {
@@ -44,12 +45,17 @@ export interface Offer {
   capacity: number
   deadline: number
   active: boolean
+  title: string
+  titleEn: string
   terms: string
+  termsEn: string
 }
 export interface Trip {
   id: string
   title: string
   description: string
+  titleEn?: string
+  descriptionEn?: string
   image: string
   category: Category
   items: string[]
@@ -80,6 +86,9 @@ export interface Order {
   status: OrderState
   answers: Record<string, 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired'>
   reason?: string
+  sample?: boolean
+  guestId: string
+  marketingAt?: number
 }
 export interface Demo {
   weekends: string[]

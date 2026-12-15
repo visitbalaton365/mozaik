@@ -1,8 +1,22 @@
+import { useI18n, locale } from '@/lib/language'
+import type { Language } from '@/lib/messages'
 import { BedDouble, Bike, Utensils, Compass } from 'lucide-react'
+import { Price } from './Price'
 import { slots, sum, type Line } from '@/demo/model'
-import { money } from '@/lib/utils'
+
 const icons = { room: BedDouble, bike: Bike, meal: Utensils, lunch: Utensils, activity: Compass }
-export function Itinerary({ lines, details = false }: { lines: Line[]; details?: boolean }) {
+export function Itinerary({
+  lines,
+  details = false,
+  language,
+}: {
+  lines: Line[]
+  details?: boolean
+  language?: Language
+}) {
+  const { lang } = useI18n()
+  const { t: tr, money, local } = locale(language ?? lang)
+
   return (
     <div className="lines">
       {lines.map((line) => {
@@ -12,10 +26,11 @@ export function Itinerary({ lines, details = false }: { lines: Line[]; details?:
           <div key={offer.id} className="line">
             <Icon size={22} />
             <div>
-              <b>{product.name}</b>
+              <b>{local(offer.title, offer.titleEn)}</b>
               <small>{provider.name}</small>
-              <small>{slots[product.kind]}</small>
-              {details && <small>{offer.terms}</small>}
+              <small>{tr(slots[product.kind])}</small>
+              <Price language={language} gross={line.amount} rate={product.vatRate} />
+              {details && <small>{local(offer.terms, offer.termsEn)}</small>}
             </div>
             <div className="right">
               <b>{money(line.amount)}</b>
@@ -25,7 +40,7 @@ export function Itinerary({ lines, details = false }: { lines: Line[]; details?:
         )
       })}
       <div className="row total">
-        <b>Összesen</b>
+        <b>{tr('Összesen')}</b>
         <strong>{money(sum(lines))}</strong>
       </div>
     </div>

@@ -1,3 +1,6 @@
+import { LanguageTabs } from '@/components/molecules/LanguageTabs'
+import { translate } from '@/lib/messages'
+import { useI18n } from '@/lib/language'
 import { cover, covers } from '@/lib/covers'
 import { useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowUp, Check, Plus, X } from 'lucide-react'
@@ -14,15 +17,23 @@ import {
   type Trip,
 } from '@/demo/model'
 import { publish } from '@/demo/actions'
-import { money, weekend, clean } from '@/lib/utils'
+import { clean } from '@/lib/utils'
 import { Dialog } from '@/components/atoms/dialog'
 import { Field, Notice, SelectField } from '@/components/molecules/Fields'
 import { Button } from '@/components/atoms/button'
 import { Itinerary } from '@/components/molecules/Itinerary'
 
 export function Editor({ initial, close }: { initial: Trip; close: () => void }) {
+  const { t: tr, money, weekend, local, lang } = useI18n()
+
   const { data, change, now } = useDemo()
-  const [trip, set] = useState(initial)
+  const [trip, set] = useState({
+    ...initial,
+    titleEn: initial.titleEn ?? translate(initial.title, 'en'),
+    descriptionEn: initial.descriptionEn ?? translate(initial.description, 'en'),
+  })
+  const [editingLang, editLang] = useState(lang)
+  const english = editingLang === 'en'
   const [query, search] = useState('')
   const [preview, show] = useState(false)
   const [error, setError] = useState('')
@@ -46,6 +57,10 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
       clean(
         [
           product.name,
+          offer.title,
+          offer.titleEn,
+          tr(provider.region),
+          tr(slots[product.kind]),
           provider.name,
           provider.town,
           provider.region,
@@ -57,6 +72,12 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     try {
+      if (
+        ![trip.title, trip.titleEn, trip.description, trip.descriptionEn].every((text) => text.trim())
+      ) {
+        setError('Töltsd ki mindkét nyelven a csomag nevét és leírását!')
+        return
+      }
       change((d) => publish(d, trip, Date.now()))
       close()
     } catch (err) {
@@ -70,84 +91,93 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
     set({ ...trip, items })
   }
   return (
-    <Dialog wide title={preview ? 'Vendégelőnézet' : 'Csomagszerkesztő'} onClose={close}>
+    <Dialog wide title={tr(preview ? 'Vendégelőnézet' : 'Csomagszerkesztő')} onClose={close}>
       {preview ? (
         <div className="stack">
           <img className="trip-cover" src={cover(trip.image)} alt="" />
-          <h2>{trip.title}</h2>
+          <h2>{english ? trip.titleEn : trip.title}</h2>
           <p>
-            {selected?.provider.town} · {selected && weekend(selected.offer.start)} · 2 fő, 2 éj
+            {selected?.provider.town} · {selected && weekend(selected.offer.start)} {tr('· 2 fő, 2 éj')}
           </p>
-          <p>{trip.description}</p>
-          <Itinerary lines={lines} details />
-          <Button onClick={() => show(false)}>Vissza a szerkesztéshez</Button>
+          <p>{english ? trip.descriptionEn : trip.description}</p>
+          <Itinerary lines={lines} details language={editingLang} />
+          <Button onClick={() => show(false)}>{tr('Vissza a szerkesztéshez')}</Button>
         </div>
       ) : (
         <form className="stack" onSubmit={submit}>
           {trip.template === 'gastro-bike' && (
             <Notice>
-              Automatikus javaslat: kétszemélyes szoba, vacsora és kerékpárbérlés egy hétvégére, azonos
-              körzetben. A mintaszöveget közzététel előtt szerkesztheted.
+              {tr(
+                'Automatikus javaslat: kétszemélyes szoba, vacsora és kerékpárbérlés egy hétvégére, azonos körzetben. A mintaszöveget közzététel előtt szerkesztheted.',
+              )}
             </Notice>
           )}
+          <LanguageTabs lang={editingLang} onChange={editLang} />
           <Field
-            label="Csomag neve"
-            value={trip.title}
-            onChange={(e) => set({ ...trip, title: e.target.value })}
+            label={tr('Csomag neve')}
+            value={english ? trip.titleEn : trip.title}
+            onChange={(e) => set({ ...trip, [english ? 'titleEn' : 'title']: e.target.value })}
             required
             maxLength={80}
           />
           <label className="field">
-            Bevezető szöveg
+            {tr('Bevezető szöveg')}
             <textarea
               required
-              value={trip.description}
+              value={english ? trip.descriptionEn : trip.description}
               maxLength={600}
-              onChange={(e) => set({ ...trip, description: e.target.value })}
+              onChange={(e) =>
+                set({ ...trip, [english ? 'descriptionEn' : 'description']: e.target.value })
+              }
             />
           </label>
           <div className="field-grid">
             <SelectField
-              label="Kategória"
+              label={tr('Kategória')}
               value={trip.category}
               onChange={(e) => set({ ...trip, category: e.target.value as Category })}
             >
               {categories.map((c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}>
+                  {tr(c)}
+                </option>
               ))}
             </SelectField>
             <SelectField
-              label="Borítókép"
+              label={tr('Borítókép')}
               value={trip.image}
               onChange={(e) => set({ ...trip, image: e.target.value })}
             >
               {Object.entries(covers).map(([v, n]) => (
                 <option value={v} key={v}>
-                  {n.title}
+                  {tr(n.title)}
                 </option>
               ))}
             </SelectField>
           </div>
           <div>
-            <h3>Csomagelemek · {money(sum(lines))}</h3>
+            <h3>
+              {tr('Csomagelemek ·')} {money(sum(lines))}
+            </h3>
             {selected && (
               <p>
-                {selected.provider.area} körzete · {weekend(selected.offer.start)} · 2 fő / 2 éj
+                {selected.provider.area} {tr('körzete ·')} {weekend(selected.offer.start)}{' '}
+                {tr('· 2 fő / 2 éj')}
               </p>
             )}
             {lines.map(({ offer, product, amount, provider }, i) => (
               <div className="row editing" key={offer.id}>
                 <div>
-                  <b>{product.name}</b>
+                  <b>{local(offer.title, offer.titleEn)}</b>
                   <small>
-                    {provider.name} · {slots[product.kind]} · {money(amount)}
+                    {provider.name} · {tr(slots[product.kind])} · {money(amount)}
                   </small>
                 </div>
                 <div className="actions">
                   <button
                     className="icon-btn"
                     type="button"
-                    aria-label="Feljebb"
+                    aria-label={tr('Feljebb')}
                     disabled={!i}
                     onClick={() => move(i, -1)}
                   >
@@ -156,7 +186,7 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
                   <button
                     className="icon-btn"
                     type="button"
-                    aria-label="Lejjebb"
+                    aria-label={tr('Lejjebb')}
                     disabled={i === lines.length - 1}
                     onClick={() => move(i, 1)}
                   >
@@ -165,7 +195,7 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
                   <button
                     className="icon-btn"
                     type="button"
-                    aria-label={'Törlés: ' + product.name}
+                    aria-label={tr('Törlés:') + ' ' + local(offer.title, offer.titleEn)}
                     onClick={() => set({ ...trip, items: trip.items.filter((id) => id !== offer.id) })}
                   >
                     <X size={17} />
@@ -175,9 +205,12 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
             ))}
           </div>
           <details open={!lines.length}>
-            <summary className="link">Aktív felajánlások ({options.length})</summary>
+            <summary className="link">
+              {tr('Aktív felajánlások (')}
+              {options.length})
+            </summary>
             <Field
-              label="Keresés a lehetséges tételekben"
+              label={tr('Keresés a lehetséges tételekben')}
               autoComplete="off"
               value={query}
               onChange={(e) => search(e.target.value)}
@@ -186,17 +219,17 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
               {options.map((l) => (
                 <div key={l.offer.id} className="row editing">
                   <div>
-                    {l.product.name} · {money(l.amount)}
+                    {local(l.offer.title, l.offer.titleEn)} · {money(l.amount)}
                     <small>
                       {l.provider.name} · {l.provider.town} · {weekend(l.offer.start)} ·{' '}
-                      {slots[l.product.kind]} · {free(data, l.offer)} szabad
+                      {tr(slots[l.product.kind])} · {free(data, l.offer)} {tr('szabad')}
                     </small>
                   </div>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    aria-label={'Hozzáadás: ' + l.product.name}
+                    aria-label={tr('Hozzáadás:') + ' ' + local(l.offer.title, l.offer.titleEn)}
                     onClick={() => set({ ...trip, items: [...trip.items, l.offer.id] })}
                   >
                     <Plus />
@@ -205,19 +238,21 @@ export function Editor({ initial, close }: { initial: Trip; close: () => void })
               ))}
               {!options.length && (
                 <p>
-                  Nincs több megfelelő felajánlás. Az első elem határozza meg a hétvégét és a körzetet.
+                  {tr(
+                    'Nincs több megfelelő felajánlás. Az első elem határozza meg a hétvégét és a körzetet.',
+                  )}
                 </p>
               )}
             </div>
           </details>
-          {(issue || error) && <Notice error>{issue || error}</Notice>}
+          {(issue || error) && <Notice error>{tr(issue || error)}</Notice>}
           <div className="actions">
             <Button type="button" variant="outline" disabled={!lines.length} onClick={() => show(true)}>
-              Előnézet
+              {tr('Előnézet')}
             </Button>
             <Button disabled={!!issue} type="submit">
               <Check />
-              Jóváhagyás és közzététel
+              {tr('Jóváhagyás és közzététel')}
             </Button>
           </div>
         </form>

@@ -24,7 +24,7 @@ export function addOffer(data: Demo, offer: Offer, now: number) {
     !Number.isFinite(offer.discount) ||
     offer.discount < 0 ||
     offer.discount > 100 ||
-    !offer.terms.trim()
+    ![offer.title, offer.titleEn, offer.terms, offer.termsEn].every((text) => text.trim())
   )
     throw Error('Ellenőrizd a keretet, a kedvezményt és a feltételeket!')
   if (!(offer.deadline > now && offer.deadline < new Date(offer.start + 'T00:00').getTime()))
@@ -94,7 +94,13 @@ export function publish(data: Demo, trip: Trip, now: number) {
   if (existing) Object.assign(existing, trip, { status: 'published' })
   else data.trips.unshift({ ...trip, status: 'published' })
 }
-export function placeOrder(data: Demo, tripId: string, contact: Contact, now: number) {
+export function placeOrder(
+  data: Demo,
+  tripId: string,
+  contact: Contact,
+  now: number,
+  marketing = false,
+) {
   const trip = byId(data.trips, tripId)
   if (trip.status !== 'published') throw Error('A csomag most nem rendelhető.')
   const error = validate(data, trip.items, now, trip.template)
@@ -105,6 +111,8 @@ export function placeOrder(data: Demo, tripId: string, contact: Contact, now: nu
   const deadline = Math.min(now + DAY, ...lines.map((l) => l.offer.deadline))
   const order: Order = {
     id,
+    guestId: 'anna',
+    ...(marketing ? { marketingAt: now } : {}),
     created: now,
     deadline,
     contact,

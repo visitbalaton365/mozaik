@@ -1,3 +1,4 @@
+import { useI18n } from '@/lib/language'
 import { useEffect, useState } from 'react'
 import { Download, Share } from 'lucide-react'
 import { Dialog } from '@/components/atoms/dialog'
@@ -12,6 +13,8 @@ window.addEventListener('beforeinstallprompt', (e) => {
   pending = e as InstallPrompt
 })
 export function Install() {
+  const { t: tr } = useI18n()
+
   const [help, setHelp] = useState(false)
   const [installed, setInstalled] = useState(window.matchMedia('(display-mode: standalone)').matches)
   useEffect(() => {
@@ -34,24 +37,28 @@ export function Install() {
     <>
       <button className="flex items-center gap-2 font-semibold" onClick={start}>
         <Download size={18} />
-        Alkalmazás telepítése
+        {tr('Alkalmazás telepítése')}
       </button>
       {help && (
-        <Dialog title="Mozaik telepítése" onClose={() => setHelp(false)}>
+        <Dialog title={tr('Mozaik telepítése')} onClose={() => setHelp(false)}>
           <div className="stack">
             <p>
-              <b>iPhone és iPad:</b> a Safariban koppints a <Share size={16} className="inline" />{' '}
-              Megosztás ikonra, majd válaszd a „Főképernyőhöz adás” lehetőséget.
+              <b>{tr('iPhone és iPad:')}</b> {tr('a Safariban koppints a')}{' '}
+              <Share size={16} className="inline" />{' '}
+              {tr('Megosztás ikonra, majd válaszd a „Főképernyőhöz adás” lehetőséget.')}
             </p>
             <p>
-              <b>Android és asztali gép:</b> a böngésző menüjében keresd az „Alkalmazás telepítése” vagy
-              a „Hozzáadás a kezdőképernyőhöz” pontot.
+              <b>{tr('Android és asztali gép:')}</b>{' '}
+              {tr(
+                'a böngésző menüjében keresd az „Alkalmazás telepítése” vagy a „Hozzáadás a kezdőképernyőhöz” pontot.',
+              )}
             </p>
             <p>
-              Ha egyik sem látható, nyisd meg a Mozaikot egy támogatott böngészőben, biztonságos
-              kapcsolaton.
+              {tr(
+                'Ha egyik sem látható, nyisd meg a Mozaikot egy támogatott böngészőben, biztonságos kapcsolaton.',
+              )}
             </p>
-            <Button onClick={() => setHelp(false)}>Rendben</Button>
+            <Button onClick={() => setHelp(false)}>{tr('Rendben')}</Button>
           </div>
         </Dialog>
       )}

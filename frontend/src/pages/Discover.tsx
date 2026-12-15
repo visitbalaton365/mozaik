@@ -1,3 +1,5 @@
+import { useI18n } from '@/lib/language'
+import { Wave } from '@/components/atoms/Wave'
 import { useRef, useState } from 'react'
 import {
   Search,
@@ -12,11 +14,13 @@ import { useDemo } from '@/demo/store'
 import { destination, categories, linesFor, regions, sum, validate } from '@/demo/model'
 import { Button } from '@/components/atoms/button'
 import { TripCard } from '@/components/molecules/TripCard'
-import { clean, weekend } from '@/lib/utils'
+import { clean } from '@/lib/utils'
 import { Empty } from '@/components/molecules/Fields'
 
 const blank = { query: '', area: '', date: '' }
 export function Discover() {
+  const { t: tr, weekend, local } = useI18n()
+
   const { data, path, now } = useDemo()
   const saved = path[0] === 'kedvencek'
   const [form, setForm] = useState(blank)
@@ -36,9 +40,20 @@ export function Discover() {
     const haystack = clean(
       [
         t.title,
+        local(t.title, t.titleEn),
+        local(t.description, t.descriptionEn),
+        tr(t.category),
         t.description,
         t.category,
-        ...lines.flatMap((l) => [l.product.name, l.provider.name, l.provider.town, l.provider.region]),
+        ...lines.flatMap((l) => [
+          l.offer.title,
+          l.offer.titleEn,
+          l.product.name,
+          l.provider.name,
+          l.provider.town,
+          l.provider.region,
+          tr(l.provider.region),
+        ]),
       ].join(' '),
     )
     return (
@@ -64,16 +79,21 @@ export function Discover() {
   return (
     <>
       {!saved && (
-        <section className="hero">
-          <div className="wrap">
-            <div className="hero-copy">
-              <h1>
-                Balatoni élmények,
-                <br />
-                egy csomagban.
-              </h1>
-              <p>Szállás, helyi ízek és programok egyetlen foglalással.</p>
+        <>
+          <section className="hero">
+            <Wave />
+            <div className="wrap">
+              <div className="hero-copy">
+                <h1>
+                  {tr('Balatoni élmények,')}
+                  <br />
+                  {tr('egy csomagban.')}
+                </h1>
+                <p>{tr('Szállás, helyi ízek és programok egyetlen foglalással.')}</p>
+              </div>
             </div>
+          </section>
+          <div className="wrap">
             <form
               role="search"
               className="finder"
@@ -86,9 +106,9 @@ export function Discover() {
               <label>
                 <Search />
                 <span>
-                  Mit keresel?
+                  {tr('Mit keresel?')}
                   <input
-                    placeholder="Csomag, élmény vagy település"
+                    placeholder={tr('Csomag, élmény vagy település')}
                     value={form.query}
                     onChange={(e) => setForm({ ...form, query: e.target.value })}
                   />
@@ -97,11 +117,13 @@ export function Discover() {
               <label>
                 <MapPin />
                 <span>
-                  Régió
+                  {tr('Régió')}
                   <select value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })}>
-                    <option value="">Teljes Balaton</option>
+                    <option value="">{tr('Teljes Balaton')}</option>
                     {regions.map((r) => (
-                      <option key={r}>{r}</option>
+                      <option key={r} value={r}>
+                        {tr(r)}
+                      </option>
                     ))}
                   </select>
                 </span>
@@ -110,9 +132,9 @@ export function Discover() {
               <label>
                 <CalendarDays />
                 <span>
-                  Időpont
+                  {tr('Időpont')}
                   <select value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })}>
-                    <option value="">Bármikor</option>
+                    <option value="">{tr('Bármikor')}</option>
                     {data.weekends.map((d) => (
                       <option value={d} key={d}>
                         {weekend(d)}
@@ -124,22 +146,28 @@ export function Discover() {
               </label>
               <Button type="submit" size="lg">
                 <Search size={19} />
-                Keresés
+                {tr('Keresés')}
               </Button>
             </form>
           </div>
-        </section>
+        </>
       )}
       <section className={'wrap catalogue ' + (saved ? 'saved-list' : '')} ref={target}>
         <div className="headline">
           <div>
-            {saved ? <h1>Kedvencek</h1> : <h2>{filtered ? 'Találatok' : 'Kiemelt csomagok'}</h2>}
+            {saved ? (
+              <h1>{tr('Kedvencek')}</h1>
+            ) : (
+              <h2>{tr(filtered ? 'Találatok' : 'Kiemelt csomagok')}</h2>
+            )}
           </div>
           <div className="sort">
             <SlidersHorizontal size={17} />
-            <select aria-label="Rendezés" value={sort} onChange={(e) => setSort(e.target.value)}>
+            <select aria-label={tr('Rendezés')} value={sort} onChange={(e) => setSort(e.target.value)}>
               {['Ajánlott', 'Legkorábbi', 'Ár szerint növekvő'].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>
+                  {tr(v)}
+                </option>
               ))}
             </select>
             <ChevronDown size={16} />
@@ -148,17 +176,17 @@ export function Discover() {
         <div className="tabs">
           {['', ...categories].map((cat) => (
             <button key={cat} aria-pressed={category === cat} onClick={() => setCategory(cat)}>
-              {cat || 'Összes'}
+              {tr(cat || 'Összes')}
             </button>
           ))}
           {filtered && (
             <button className="clear" onClick={clear}>
-              Szűrők törlése
+              {tr('Szűrők törlése')}
             </button>
           )}
         </div>
         <div className="sr-only" aria-live="polite">
-          {trips.length} csomag
+          {trips.length} {tr('csomag')}
         </div>
         {trips.length ? (
           <div className="travel-grid">
@@ -171,15 +199,15 @@ export function Discover() {
             {saved && !filtered ? (
               <>
                 <Heart className="mx-auto text-primary" />
-                <p>Még nincs elérhető kedvenced. A szív ikonnal menthetsz csomagokat.</p>
+                <p>{tr('Még nincs elérhető kedvenced. A szív ikonnal menthetsz csomagokat.')}</p>
                 <Button asChild>
-                  <a href="#/">Csomagok böngészése</a>
+                  <a href="#/">{tr('Csomagok böngészése')}</a>
                 </Button>
               </>
             ) : (
               <>
-                <p>Ilyen csomagot most nem találtunk.</p>
-                <Button onClick={clear}>Szűrők törlése</Button>
+                <p>{tr('Ilyen csomagot most nem találtunk.')}</p>
+                <Button onClick={clear}>{tr('Szűrők törlése')}</Button>
               </>
             )}
           </Empty>
@@ -187,12 +215,12 @@ export function Discover() {
         {!saved && (
           <aside className="partner-strip">
             <div>
-              <h2>Maradt szabad kapacitásod?</h2>
-              <p>Ajánld fel a szabad szobáidat vagy programjaidat egy balatoni csomaghoz.</p>
+              <h2>{tr('Maradt szabad kapacitásod?')}</h2>
+              <p>{tr('Ajánld fel a szabad szobáidat vagy programjaidat egy balatoni csomaghoz.')}</p>
             </div>
             <Button asChild variant="outline">
               <a href="#/partnereknek">
-                Csatlakozom szolgáltatóként <ArrowRight />
+                {tr('Csatlakozom szolgáltatóként')} <ArrowRight />
               </a>
             </Button>
           </aside>

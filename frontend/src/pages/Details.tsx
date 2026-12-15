@@ -1,10 +1,12 @@
+import { useI18n } from '@/lib/language'
+import { PrivacyNotice } from '@/components/molecules/PrivacyNotice'
 import { cover } from '@/lib/covers'
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, CalendarDays, UsersRound, MapPin, Copy, Check, ArrowRight } from 'lucide-react'
 import { useDemo } from '@/demo/store'
 import { destination, capacity, linesFor, sum, validate, type Trip } from '@/demo/model'
 import { placeOrder } from '@/demo/actions'
-import { money, weekend, dateTime } from '@/lib/utils'
+
 import { Itinerary } from '@/components/molecules/Itinerary'
 import { Favorite } from '@/components/molecules/TripCard'
 import { Field, Notice } from '@/components/molecules/Fields'
@@ -12,6 +14,8 @@ import { Dialog } from '@/components/atoms/dialog'
 import { Button } from '@/components/atoms/button'
 
 export function Details({ trip }: { trip: Trip }) {
+  const { t: tr, local, money, dateTime, weekend } = useI18n()
+
   const { data, go, change, now } = useDemo()
   const [checkout, setCheckout] = useState(false)
   const [error, setError] = useState('')
@@ -35,6 +39,7 @@ export function Details({ trip }: { trip: Trip }) {
           trip.id,
           { name: read('name'), email: read('email'), phone: read('phone'), note: read('note') },
           Date.now(),
+          form.has('marketing'),
         )
       })
       go('foglalasok')
@@ -47,7 +52,7 @@ export function Details({ trip }: { trip: Trip }) {
       <div className="row">
         <a className="link" href="#/">
           <ArrowLeft size={17} />
-          Összes csomag
+          {tr('Összes csomag')}
         </a>
         <button
           className="link"
@@ -61,12 +66,12 @@ export function Details({ trip }: { trip: Trip }) {
           }}
         >
           {copied ? <Check size={17} /> : <Copy size={17} />}
-          {copied ? 'Link másolva' : 'Link másolása'}
+          {tr(copied ? 'Link másolva' : 'Link másolása')}
         </button>
       </div>
       {manual && (
         <Field
-          label="Megosztható link"
+          label={tr('Megosztható link')}
           value={location.href}
           readOnly
           onFocus={(e) => e.target.select()}
@@ -75,81 +80,95 @@ export function Details({ trip }: { trip: Trip }) {
       <div className="split">
         <div className="stack">
           <div className="relative">
-            <img className="trip-cover" src={cover(trip.image)} alt={trip.title} />
+            <img className="trip-cover" src={cover(trip.image)} alt={local(trip.title, trip.titleEn)} />
             <Favorite trip={trip} />
           </div>
           <div className="location">
             <MapPin size={16} />
-            {first.provider.town} · {first.provider.region}
+            {first.provider.town} · {tr(first.provider.region)}
           </div>
-          <h1>{trip.title}</h1>
+          <h1>{local(trip.title, trip.titleEn)}</h1>
           <div className="facts">
             <span>
               <CalendarDays />
               {title}
             </span>
             <span>
-              <UsersRound />2 fő, 2 éjszaka
+              <UsersRound />
+              {tr('2 fő, 2 éjszaka')}
             </span>
           </div>
-          <p>{trip.description}</p>
+          <p>{local(trip.description, trip.descriptionEn)}</p>
           <Notice>
-            A foglalás az összes szolgáltató jóváhagyásával válik véglegessé. A fizetést közvetlenül a
-            szolgáltatókkal intézed.
+            {tr(
+              'A foglalás az összes szolgáltató jóváhagyásával válik véglegessé. A fizetést közvetlenül a szolgáltatókkal intézed.',
+            )}
           </Notice>
         </div>
         <aside className="panel stack">
-          <h2>A csomag tartalma</h2>
+          <h2>{tr('A csomag tartalma')}</h2>
           <Itinerary lines={lines} details />
           {issue ? (
-            <Notice error>{issue}</Notice>
+            <Notice error>{tr(issue)}</Notice>
           ) : (
             <>
               <div className="muted text-sm">
-                Még {capacity(data, lines)} csomag foglalható
+                {tr('Még')} {capacity(data, lines)} {tr('csomag foglalható')}
                 <br />
-                Rendelési határidő: {dateTime(Math.min(...lines.map((l) => l.offer.deadline)))}
+                {tr('Rendelési határidő:')} {dateTime(Math.min(...lines.map((l) => l.offer.deadline)))}
               </div>
               <Button size="lg" onClick={() => setCheckout(true)}>
-                Csomag megrendelése <ArrowRight />
+                {tr('Csomag megrendelése')} <ArrowRight />
               </Button>
             </>
           )}
         </aside>
       </div>
       {checkout && (
-        <Dialog title="Megrendelés" onClose={() => setCheckout(false)}>
-          <form className="stack" onSubmit={book}>
+        <Dialog title={tr('Megrendelés')} onClose={() => setCheckout(false)}>
+          <form className="stack" autoComplete="off" onSubmit={book}>
             <div>
-              <b>{trip.title}</b>
+              <b>{local(trip.title, trip.titleEn)}</b>
               <p>
-                {title} · 2 fő, 2 éj · {money(sum(lines))}
+                {title} {tr('· 2 fő, 2 éj ·')} {money(sum(lines))}
               </p>
             </div>
-            <Field label="Teljes név" required name="name" defaultValue="Minta Anna" maxLength={100} />
             <Field
-              label="E-mail-cím"
+              label={tr('Teljes név')}
+              required
+              name="name"
+              defaultValue="Minta Anna"
+              maxLength={100}
+            />
+            <Field
+              label={tr('E-mail-cím')}
               type="email"
               required
               name="email"
               defaultValue="anna@example.com"
             />
-            <Field label="Telefonszám (nem kötelező)" type="tel" name="phone" />
+            <Field label={tr('Telefonszám (nem kötelező)')} type="tel" name="phone" />
             <label className="field">
-              Megjegyzés (nem kötelező)
+              {tr('Megjegyzés (nem kötelező)')}
               <textarea name="note" maxLength={2000} />
             </label>
             <Notice>
-              Demó, csak mintaadatot adj meg. A teljes csomag minden szolgáltató elfogadása után lesz
-              visszaigazolt. Nem küldünk valódi e-mailt.
+              {tr(
+                'Demó, csak mintaadatot adj meg. A teljes csomag minden szolgáltató elfogadása után lesz visszaigazolt. Nem küldünk valódi e-mailt.',
+              )}
             </Notice>
+            <PrivacyNotice />
+            <label className="check">
+              <input type="checkbox" name="marketing" />
+              {tr('Kérek híreket és ajánlatokat e-mailben. Ez önkéntes, és bármikor visszavonható.')}
+            </label>
             <label className="check">
               <input type="checkbox" required />
-              Elfogadom a feltüntetett foglalási feltételeket.
+              {tr('Elfogadom a feltüntetett foglalási feltételeket.')}
             </label>
-            {error && <Notice error>{error}</Notice>}
+            {error && <Notice error>{tr(error)}</Notice>}
             <Button size="lg" disabled={!!issue}>
-              Megrendelés elküldése
+              {tr('Megrendelés elküldése')}
             </Button>
           </form>
         </Dialog>

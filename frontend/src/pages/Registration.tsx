@@ -1,4 +1,6 @@
+import { useI18n } from '@/lib/language'
 import { useState, type FormEvent } from 'react'
+import { PrivacyNotice } from '@/components/molecules/PrivacyNotice'
 import { cover } from '@/lib/covers'
 import { Building2, Check, ArrowRight, Database } from 'lucide-react'
 import { useDemo } from '@/demo/store'
@@ -7,6 +9,8 @@ import { application } from '@/demo/seed'
 import { Button } from '@/components/atoms/button'
 import { Field, Notice, SelectField } from '@/components/molecules/Fields'
 export function Registration() {
+  const { t: tr } = useI18n()
+
   const { change } = useDemo()
   const [code, setCode] = useState('MA00000001')
   const [values, set] = useState({ company: '', name: '', town: '', region: regions[0], email: '' })
@@ -42,82 +46,89 @@ export function Registration() {
     <div className="wrap page">
       <div className="split">
         <section className="intro stack">
-          <span className="eyebrow">Mozaik szolgáltatóknak</span>
-          <h1>Hozz ki többet a szabad kapacitásodból!</h1>
+          <span className="eyebrow">{tr('Mozaik szolgáltatóknak')}</span>
+          <h1>{tr('Hozz ki többet a szabad kapacitásodból!')}</h1>
           <p>
-            Maradt néhány üres szobád vagy szabad asztalod a hétvégére? Tedd elérhetővé egy helyi
-            élménycsomag részeként. Te adod meg az árat, és minden rendelésről külön dönthetsz.
+            {tr(
+              'Maradt néhány üres szobád vagy szabad asztalod a hétvégére? Tedd elérhetővé egy helyi élménycsomag részeként. Te adod meg az árat, és minden rendelésről külön dönthetsz.',
+            )}
           </p>
-          <img src={cover('tihany')} alt="Tihanyi táj" className="trip-cover" />
+          <img src={cover('tihany')} alt={tr('Tihanyi táj')} className="trip-cover" />
           <Button asChild variant="outline">
             <a href="#/szolgaltato/bike-0">
-              Megnézem a szolgáltatói demót <ArrowRight />
+              {tr('Megnézem a szolgáltatói demót')} <ArrowRight />
             </a>
           </Button>
         </section>
         {done ? (
           <section className="panel stack">
             <Check />
-            <h2>Jelentkezés rögzítve</h2>
-            <p>{values.name} adatlapja adminisztrátori ellenőrzésre vár.</p>
+            <h2>{tr('Jelentkezés rögzítve')}</h2>
+            <p>
+              {values.name} {tr('adatlapja adminisztrátori ellenőrzésre vár.')}
+            </p>
             <Button asChild>
-              <a href="#/admin/partnerek">Ellenőrzés adminként</a>
+              <a href="#/admin/partnerek">{tr('Ellenőrzés adminként')}</a>
             </Button>
           </section>
         ) : (
-          <form className="panel stack" onSubmit={submit}>
-            <h2>Szolgáltatói regisztráció</h2>
+          <form className="panel stack" autoComplete="off" onSubmit={submit}>
+            <h2>{tr('Szolgáltatói regisztráció')}</h2>
             <Notice>
-              Az adatok egy része később NTAK-lekéréssel is kitölthető. Itt csak mintaadatokat
-              használunk, nincs élő kapcsolat.
+              {tr(
+                'Az adatok egy része később NTAK-lekéréssel is kitölthető. Itt csak mintaadatokat használunk, nincs élő kapcsolat.',
+              )}
             </Notice>
             <Field
-              label="NTAK-azonosító (opcionális)"
+              label={tr('NTAK-azonosító (opcionális)')}
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
             <Button type="button" variant="outline" onClick={lookup}>
               <Database />
-              NTAK-minta betöltése
+              {tr('NTAK-minta betöltése')}
             </Button>
-            {feedback && <p role="status">{feedback}</p>}
+            {feedback && <p role="status">{tr(feedback)}</p>}
             <Field
-              label="Cégnév"
+              label={tr('Cégnév')}
               required
               value={values.company}
               onChange={(e) => set({ ...values, company: e.target.value })}
             />
             <Field
-              label="Szolgáltató neve"
+              label={tr('Szolgáltató neve')}
               required
               value={values.name}
               onChange={(e) => set({ ...values, name: e.target.value })}
             />
             <Field
-              label="Település"
+              label={tr('Település')}
               required
               value={values.town}
               onChange={(e) => set({ ...values, town: e.target.value })}
             />
             <SelectField
-              label="Régió"
+              label={tr('Régió')}
               value={values.region}
               onChange={(e) => set({ ...values, region: e.target.value as Region })}
             >
               {regions.map((r) => (
-                <option key={r}>{r}</option>
+                <option key={r} value={r}>
+                  {tr(r)}
+                </option>
               ))}
             </SelectField>
             <Field
               type="email"
-              label="Kapcsolattartó e-mail-címe"
+              label={tr('Kapcsolattartó e-mail-címe')}
               required
               value={values.email}
               onChange={(e) => set({ ...values, email: e.target.value })}
             />
+            <PrivacyNotice />
             <Button>
               <Building2 />
-              Jelentkezés elküldése
+              {tr('Jelentkezés elküldése')}
             </Button>
           </form>
         )}

@@ -1,8 +1,11 @@
+import { useI18n } from '@/lib/language'
+import { Price, PriceFields, VatSelect } from '@/components/molecules/Price'
+import { rates, type VatRate } from '@/demo/vat'
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Plus, Store, Check } from 'lucide-react'
 import { useDemo } from '@/demo/store'
 import { byId, free, units, unitPrice, type Kind } from '@/demo/model'
-import { dateTime, money, weekend } from '@/lib/utils'
+
 import { OfferForm } from '@/components/organisms/OfferForm'
 import { Orders } from '@/components/organisms/Orders'
 import { Button } from '@/components/atoms/button'
@@ -10,21 +13,27 @@ import { Dialog } from '@/components/atoms/dialog'
 import { Field, Notice, SelectField, Empty } from '@/components/molecules/Fields'
 
 function ProviderDetails() {
+  const { t: tr, money } = useI18n()
+
   const { data, providerId, change } = useDemo()
   const owner = byId(data.providers, providerId)
   const [edit, setEdit] = useState(false)
+  const [vat, setVat] = useState<{ id: string; rate: VatRate }>()
+  const selected = vat && byId(data.products, vat.id)
   const products = data.products.filter((p) => p.provider === providerId)
   const [done, setDone] = useState(false)
   function product(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const name = String(form.get('name')).trim()
-    if (!name) return
+    const vatRate = rates.find((rate) => String(rate) === form.get('vatRate'))
+    if (!name || vatRate === undefined) return
     change((d) =>
       d.products.push({
         id: crypto.randomUUID(),
         provider: providerId,
         name,
+        vatRate,
         price: Number(form.get('price')),
         kind: form.get('kind') as Kind,
         approved: false,
@@ -47,55 +56,80 @@ function ProviderDetails() {
           setDone(true)
         }}
       >
-        <h2>Szolgáltatói adatok</h2>
-        <Field label="Cég" value={owner.company} readOnly />
-        <Field label="Szolgáltató" value={owner.name} readOnly />
-        <Field label="Helyszín" value={owner.town + ' · ' + owner.region} readOnly />
-        <Field label="Értesítési e-mail" name="email" type="email" required defaultValue={owner.email} />
+        <h2>{tr('Szolgáltatói adatok')}</h2>
+        <Field label={tr('Cég')} value={owner.company} readOnly />
+        <Field label={tr('Szolgáltató')} value={owner.name} readOnly />
+        <Field label={tr('Helyszín')} value={owner.town + ' · ' + tr(owner.region)} readOnly />
+        <Field
+          label={tr('Értesítési e-mail')}
+          name="email"
+          type="email"
+          required
+          defaultValue={owner.email}
+        />
         <Button>
           <Check />
-          Adatok megerősítése
+          {tr('Adatok megerősítése')}
         </Button>
-        {done && <Notice>Az adatokat megerősítetted.</Notice>}
+        {done && <Notice>{tr('Az adatokat megerősítetted.')}</Notice>}
       </form>
       <div className="panel stack">
-        <h2>Termékeim</h2>
+        <h2>{tr('Termékeim')}</h2>
         {products.map((p) => (
           <div key={p.id}>
             <div className="row">
-              <b>{p.name}</b>
+              <b>{tr(p.name)}</b>
               <span>
-                {money(p.price)} / {units[p.kind]}
+                {money(p.price)} / {tr(units[p.kind])}
               </span>
             </div>
-            <small>{p.approved ? 'Jóváhagyva' : 'Admin jóváhagyására vár'}</small>
+            <Price gross={p.price} rate={p.vatRate} />
+            <div className="row">
+              <small>{tr(p.approved ? 'Jóváhagyva' : 'Admin jóváhagyására vár')}</small>
+              <button className="link text-sm" onClick={() => setVat({ id: p.id, rate: p.vatRate })}>
+                {tr('Áfakulcs módosítása')}
+              </button>
+            </div>
           </div>
         ))}
         <Button variant="outline" onClick={() => setEdit(true)}>
           <Plus />
-          Új termék
+          {tr('Új termék')}
         </Button>
       </div>
+      {vat && selected && (
+        <Dialog title={tr('Áfakulcs módosítása')} onClose={() => setVat(undefined)}>
+          <div className="stack">
+            <b>{tr(selected.name)}</b>
+            <VatSelect rate={vat.rate} onChange={(rate) => setVat({ ...vat, rate })} />
+            <Price gross={selected.price} rate={vat.rate} />
+            <Notice>{tr('A bruttó ár és a már leadott rendelések nem változnak.')}</Notice>
+            <Button
+              onClick={() => {
+                change((d) => {
+                  byId(d.products, vat.id).vatRate = vat.rate
+                })
+                setVat(undefined)
+              }}
+            >
+              {tr('Mentés')}
+            </Button>
+          </div>
+        </Dialog>
+      )}
       {edit && (
-        <Dialog title="Új termék" onClose={() => setEdit(false)}>
+        <Dialog title={tr('Új termék')} onClose={() => setEdit(false)}>
           <form className="stack" onSubmit={product}>
-            <Field label="Megnevezés" name="name" required maxLength={70} pattern=".*\S.*" />
-            <SelectField label="Típus" name="kind">
-              <option value="room">Szoba (éjszakánként)</option>
-              <option value="lunch">Ebéd (fő)</option>
-              <option value="meal">Vacsora (fő)</option>
-              <option value="bike">Kerékpár (nap)</option>
-              <option value="activity">Program (fő)</option>
+            <Field label={tr('Megnevezés')} name="name" required maxLength={70} pattern=".*\S.*" />
+            <SelectField label={tr('Típus')} name="kind">
+              <option value="room">{tr('Szoba (éjszakánként)')}</option>
+              <option value="lunch">{tr('Ebéd (fő)')}</option>
+              <option value="meal">{tr('Vacsora (fő)')}</option>
+              <option value="bike">{tr('Kerékpár (nap)')}</option>
+              <option value="activity">{tr('Program (fő)')}</option>
             </SelectField>
-            <Field
-              label="Bruttó alapár (Ft)"
-              type="number"
-              min={1}
-              max={10000000}
-              required
-              name="price"
-            />
-            <Button>Beküldés ellenőrzésre</Button>
+            <PriceFields />
+            <Button>{tr('Beküldés ellenőrzésre')}</Button>
           </form>
         </Dialog>
       )}
@@ -104,6 +138,8 @@ function ProviderDetails() {
 }
 
 export function Provider() {
+  const { t: tr, money, dateTime, weekend, local } = useI18n()
+
   const { data, providerId, role, path, go, change, now } = useDemo()
   const [open, setOpen] = useState(false)
   const [match, setMatch] = useState<boolean>()
@@ -121,16 +157,16 @@ export function Provider() {
         <div className="scope">
           <Store />
           <label>
-            Aktív szolgáltató
+            {tr('Aktív szolgáltató')}
             <select
-              aria-label="Aktív szolgáltató"
+              aria-label={tr('Aktív szolgáltató')}
               value={providerId}
               onChange={(e) => go('szolgaltato/' + e.target.value + '/' + tab)}
             >
               {data.providers.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
-                  {tasks(p.id) ? ' (' + tasks(p.id) + ' feladat)' : ''}
+                  {tasks(p.id) ? ' (' + tasks(p.id) + ' ' + tr('feladat') + ')' : ''}
                 </option>
               ))}
             </select>
@@ -139,22 +175,24 @@ export function Provider() {
         {canOffer ? (
           <Button onClick={() => setOpen(true)}>
             <Plus />
-            Új felajánlás
+            {tr('Új felajánlás')}
           </Button>
         ) : (
           <Button asChild>
-            <a href={'#/' + base + '/adatok'}>Termékek kezelése</a>
+            <a href={'#/' + base + '/adatok'}>{tr('Termékek kezelése')}</a>
           </Button>
         )}
       </div>
       {match !== undefined && (
         <Notice>
-          {match
-            ? 'A felajánlás aktív. Elkészült a Gastro Bringa hétvége csomagjavaslata.'
-            : 'A felajánlás aktív. Még nincs elegendő illeszkedő ajánlat a hétvégi csomaghoz.'}{' '}
+          {tr(
+            match
+              ? 'A felajánlás aktív. Elkészült a Gastro Bringa hétvége csomagjavaslata.'
+              : 'A felajánlás aktív. Még nincs elegendő illeszkedő ajánlat a hétvégi csomaghoz.',
+          )}{' '}
           {match && (
             <a href="#/admin" className="link">
-              Ellenőrzés adminként <ArrowRight size={16} />
+              {tr('Ellenőrzés adminként')} <ArrowRight size={16} />
             </a>
           )}
         </Notice>
@@ -168,45 +206,48 @@ export function Provider() {
           {tab === '' && (
             <>
               <div className="stack">
-                <h1>Szabad kapacitásból új foglalás</h1>
+                <h1>{tr('Szabad kapacitásból új foglalás')}</h1>
                 <p>
-                  Ajánld fel a hétvégére maradt helyeket. A Mozaik a környékbeli szolgáltatók
-                  ajánlataival párosítja őket.
+                  {tr(
+                    'Ajánld fel a hétvégére maradt helyeket. A Mozaik a környékbeli szolgáltatók ajánlataival párosítja őket.',
+                  )}
                 </p>
               </div>
               {!owner.checked && (
                 <Notice>
                   {owner.company} · {owner.town} · {owner.email}{' '}
                   <a className="link" href={'#/' + base + '/adatok'}>
-                    Adatok ellenőrzése <ArrowRight size={16} />
+                    {tr('Adatok ellenőrzése')} <ArrowRight size={16} />
                   </a>
                 </Notice>
               )}
               <div className="stats">
                 <a href={'#/' + base + '/ajanlatok'}>
-                  <strong>{offers.filter((o) => o.active && o.deadline > now).length}</strong>Aktív
-                  felajánlás
+                  <strong>{offers.filter((o) => o.active && o.deadline > now).length}</strong>
+                  {tr('Aktív felajánlás')}
                 </a>
                 <a href={'#/' + base + '/rendelesek'}>
-                  <strong>{tasks(providerId)}</strong>Válaszodra vár
+                  <strong>{tasks(providerId)}</strong>
+                  {tr('Válaszodra vár')}
                 </a>
                 <a href={'#/' + base + '/rendelesek'}>
-                  <strong>{count('confirmed')}</strong>Visszaigazolt rendelés
+                  <strong>{count('confirmed')}</strong>
+                  {tr('Visszaigazolt rendelés')}
                 </a>
               </div>
               {tasks(providerId) > 0 && (
                 <Notice>
-                  Új megrendelés érkezett.{' '}
+                  {tr('Új megrendelés érkezett.')}{' '}
                   <a className="link" href={'#/' + base + '/rendelesek'}>
-                    Válasz a rendelésre <ArrowRight size={16} />
+                    {tr('Válasz a rendelésre')} <ArrowRight size={16} />
                   </a>
                 </Notice>
               )}
             </>
           )}
-          <h2>Felajánlásaim</h2>
+          <h2>{tr('Felajánlásaim')}</h2>
           {!offers.length && (
-            <Empty>Nincs még felajánlásod. Az elsőhöz jóváhagyott termék szükséges.</Empty>
+            <Empty>{tr('Nincs még felajánlásod. Az elsőhöz jóváhagyott termék szükséges.')}</Empty>
           )}
           {offers.map((o) => {
             const product = byId(data.products, o.product)
@@ -226,21 +267,34 @@ export function Provider() {
             return (
               <article className="panel offer" key={o.id}>
                 <div>
-                  <h3>{product.name}</h3>
+                  <h3>{local(o.title, o.titleEn)}</h3>
+                  <details className="offer-terms">
+                    <summary>{tr('Feltételek')} · HU / EN</summary>
+                    <p lang="hu">
+                      {o.title} · {o.terms}
+                    </p>
+                    <p lang="en">
+                      {o.titleEn} · {o.termsEn}
+                    </p>
+                  </details>
                   <small>
-                    {weekend(o.start)} · Határidő: {dateTime(o.deadline)}
+                    {weekend(o.start)} {tr('· Határidő:')} {dateTime(o.deadline)}
                   </small>
                 </div>
                 <div>
-                  <b>{money(unitPrice(product.price, o.discount))}</b> / {units[product.kind]}
-                  <small>{o.discount}% kedvezmény</small>
+                  <b>{money(unitPrice(product.price, o.discount))}</b> / {tr(units[product.kind])}
+                  <small>
+                    {o.discount}
+                    {tr('% kedvezmény')}
+                  </small>
+                  <Price gross={unitPrice(product.price, o.discount)} rate={product.vatRate} />
                 </div>
                 <div>
                   <b>
-                    {free(data, o)} / {o.capacity} szabad
+                    {free(data, o)} / {o.capacity} {tr('szabad')}
                   </b>
                   <small>
-                    {held} függőben, {o.capacity - free(data, o) - held} végleges
+                    {held} {tr('függőben,')} {o.capacity - free(data, o) - held} {tr('végleges')}
                   </small>
                 </div>
                 <Button
@@ -252,7 +306,15 @@ export function Provider() {
                     })
                   }
                 >
-                  {isExpired ? 'Lejárt' : replaced ? 'Lezárt' : o.active ? 'Szüneteltetés' : 'Aktiválás'}
+                  {tr(
+                    isExpired
+                      ? 'Lejárt'
+                      : replaced
+                        ? 'Lezárt'
+                        : o.active
+                          ? 'Szüneteltetés'
+                          : 'Aktiválás',
+                  )}
                 </Button>
               </article>
             )

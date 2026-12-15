@@ -43,12 +43,12 @@
 .actions select {
   color: var(--color-foreground);
   font-weight: 400;
-  background: #fff;
+  background: var(--surface);
   font-size: 16px;
   box-shadow: none;
 }
 .field input:read-only {
-  background: #f5f7fb;
+  background: var(--surface-muted);
 }
 .field select,
 .field textarea,
@@ -89,7 +89,7 @@
 }
 .panel {
   padding: clamp(20px, 2.4vw, 32px);
-  border: 1px solid #dfe6f3;
+  border: 1px solid var(--line);
   box-shadow: 0 5px 16px #27418e09;
   border-radius: 24px;
   min-width: 0;
@@ -173,7 +173,7 @@
   gap: 11px;
   align-items: start;
   padding-block: 16px;
-  border-bottom: 1px solid #e3eaf5;
+  border-bottom: 1px solid var(--line);
   font-size: 15px;
 }
 .line svg,
@@ -187,7 +187,7 @@
   color: var(--blue);
 }
 .line small.discount {
-  color: #087d65;
+  color: var(--good);
   font-weight: 700;
 }
 .total {
@@ -220,7 +220,7 @@
   display: block;
   font-weight: 700;
   max-width: 100%;
-  background: #fff;
+  background: transparent;
 }
 .price-review {
   border-radius: 16px;
@@ -237,12 +237,12 @@
   border-radius: 18px;
   padding: 20px 24px;
   color: var(--blue);
-  background: #f2faff;
+  background: var(--ice);
   font-weight: 600;
   text-align: left;
 }
 .stats > *:hover {
-  background: #e2f5ff;
+  background: var(--hover);
 }
 .stats strong {
   font-size: 31px;
@@ -289,7 +289,7 @@
 }
 .editing {
   padding-block: 12px;
-  border-bottom: 1px solid #e5e9f4;
+  border-bottom: 1px solid var(--line);
 }
 .scroll-list {
   max-height: 210px;

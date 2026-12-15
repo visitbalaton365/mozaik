@@ -1,3 +1,4 @@
+import { translate } from '../lib/messages'
 import {
   cutoff,
   nextWeekends,
@@ -151,7 +152,15 @@ export function seed(today = new Date()): Demo {
         }
         data.providers.push(provider)
       }
-      data.products.push({ id, name, price, kind, provider: provider.id, approved: true })
+      data.products.push({
+        id,
+        name,
+        price,
+        vatRate: kind === 'room' || kind === 'meal' ? 5 : 27,
+        kind,
+        provider: provider.id,
+        approved: true,
+      })
       const offer: Offer = {
         id,
         product: id,
@@ -160,7 +169,10 @@ export function seed(today = new Date()): Demo {
         capacity: kind === 'meal' ? 20 : 10,
         deadline: cutoff(start),
         active: true,
+        title: name,
+        titleEn: translate(name, 'en'),
         terms: normalTerms,
+        termsEn: translate(normalTerms, 'en'),
       }
       data.offers.push(offer)
       // Matching inventory for the first, still unpublished, weekend.

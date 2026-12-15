@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './components/templates/business.css';
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @font-face {
   font-family: WonderUnitSans;
   src: url('/fonts/WonderUnitSans-Regular.woff2') format('woff2');
@@ -29,7 +30,7 @@
   --font-sans: WonderUnitSans, system-ui, sans-serif;
   --color-primary: #263d8d;
   --color-primary-foreground: #fff;
-  --color-background: #fff;
+  --color-background: var(--surface);
   --color-accent: #ecf6fc;
   --color-accent-foreground: #263d8d;
   --color-secondary: #dff2fd;
@@ -42,7 +43,7 @@
 }
 :root {
   color: var(--color-foreground);
-  background: white;
+  background: var(--surface);
   --muted: #5c5e7a;
   --blue: #263d8d;
   --sky: #019eda;
@@ -110,7 +111,7 @@ p {
 .top {
   position: relative;
   z-index: 10;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 10px 24px #263d8d0b;
 }
 .top-inner,
@@ -184,7 +185,7 @@ p {
   height: 100%;
 }
 .desktop-nav a[aria-current] {
-  color: #0078ad;
+  color: var(--highlight);
 }
 .desktop-nav a[aria-current]:after {
   content: '';
@@ -200,7 +201,7 @@ p {
 .mobile-nav a:hover,
 .foot a:hover,
 .foot button:hover {
-  color: #0078ad;
+  color: var(--highlight);
 }
 .partner-link {
   font-size: 14px;
@@ -224,7 +225,7 @@ p {
 .avatar {
   display: grid;
   place-items: center;
-  background: #e4f4fc;
+  background: var(--ice);
   border-radius: 50%;
   height: 42px;
   width: 42px;
@@ -234,8 +235,8 @@ p {
 .profile-menu {
   z-index: 40;
   color: var(--blue);
-  border: 1px solid #e4e9f4;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: 0 15px 40px #10255724;
   border-radius: 20px;
   padding: 10px;
@@ -251,12 +252,12 @@ p {
   cursor: pointer;
 }
 .menu-item[data-highlighted] {
-  background: #edf8ff;
+  background: var(--hover);
   outline: none;
 }
 .eyebrow {
   display: block;
-  color: #0079ac;
+  color: var(--highlight);
   text-transform: uppercase;
   letter-spacing: 0.11em;
   font-weight: 700;
@@ -274,8 +275,8 @@ p {
     color 0.15s;
 }
 .icon-btn:hover {
-  color: #006eac;
-  background: #edf8ff;
+  color: var(--highlight);
+  background: var(--hover);
 }
 .nav-toggle {
   display: none;
@@ -306,7 +307,7 @@ p {
   display: grid;
   align-items: center;
   min-height: clamp(345px, 27vw, 428px);
-  padding-bottom: 44px;
+  padding-bottom: 22px;
 }
 .hero-copy {
   padding-block: 48px;
@@ -325,9 +326,9 @@ p {
   text-shadow: 0 1px 5px #0e24564a;
 }
 .finder {
-  background: white;
-  position: absolute;
-  bottom: -48px;
+  background: var(--surface);
+  position: relative;
+  margin-top: 7px;
   display: grid;
   grid-template-columns: 1.25fr 1fr 1fr auto;
   align-items: center;
@@ -387,10 +388,10 @@ p {
   text-overflow: ellipsis;
 }
 .finder input::placeholder {
-  color: #69748c;
+  color: var(--muted);
 }
 .finder label:focus-within span {
-  color: #0079ac;
+  color: var(--highlight);
 }
 .finder label:focus-within :is(input, select) {
   box-shadow: 0 2px var(--sky);
@@ -410,8 +411,8 @@ p {
   height: 19px;
 }
 .catalogue {
-  padding-block: 104px 64px;
-  scroll-margin-top: -48px;
+  padding-block: 42px 64px;
+  scroll-margin-top: 12px;
 }
 .saved-list {
   padding-top: 50px;
@@ -464,10 +465,10 @@ p {
   white-space: nowrap;
 }
 .tabs button:hover {
-  background: #edf8ff;
+  background: var(--hover);
 }
 .tabs button[aria-pressed='true'] {
-  background: var(--blue);
+  background: var(--action);
   color: white;
   border-color: var(--blue);
 }
@@ -484,7 +485,7 @@ p {
   position: relative;
   min-width: 0;
   border-radius: 24px;
-  border: 1px solid #e4e9f3;
+  border: 1px solid var(--line);
   box-shadow: 0 5px 16px #27418e0a;
   transition: box-shadow 0.3s;
 }
@@ -517,7 +518,7 @@ p {
 .save,
 .category {
   position: absolute;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 3px 10px #142c591c;
   top: 16px;
 }
@@ -542,7 +543,7 @@ p {
   flex: 1;
 }
 .location {
-  color: #007aa8;
+  color: var(--highlight);
   gap: 5px;
   font-weight: 600;
   font-size: 14px;
@@ -587,10 +588,10 @@ p {
   display: block;
 }
 .more {
-  background: #e2f5ff;
+  background: var(--hover);
 }
 .travel-card:hover .more {
-  background: var(--blue);
+  background: var(--action);
   color: white;
 }
 .partner-strip {
@@ -603,7 +604,7 @@ p {
   margin-bottom: 8px;
 }
 footer {
-  border-top: 1px solid #e4e9f3;
+  border-top: 1px solid var(--line);
   color: var(--blue);
   font-size: 14px;
 }
@@ -728,11 +729,11 @@ footer {
     background-image: linear-gradient(90deg, #112c6aaa, #11347425 90%), url('/images/balaton.webp');
   }
   .hero .wrap {
-    min-height: 300px;
-    padding-bottom: 61px;
+    min-height: 266px;
+    padding-bottom: 22px;
   }
   .hero-copy {
-    padding: 42px 2px 50px;
+    padding: 42px 2px;
   }
   .hero h1 {
     font-size: clamp(32px, 7vw, 46px);
@@ -745,7 +746,6 @@ footer {
   }
   .finder {
     grid-template-columns: 1fr 1fr;
-    bottom: -137px;
     gap: 0;
     min-height: 0;
     padding: 14px;
@@ -791,7 +791,7 @@ footer {
     font-size: 16px;
   }
   .catalogue {
-    padding: 173px 0 40px;
+    padding: 30px 0 40px;
   }
   .saved-list {
     padding-top: 32px;

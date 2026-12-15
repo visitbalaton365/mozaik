@@ -1,3 +1,4 @@
+import { useI18n } from '@/lib/language'
 import { Dialog as Primitive } from 'radix-ui'
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -15,6 +16,8 @@ export function Dialog({
   wide?: boolean
   cover?: string
 }) {
+  const { t: tr } = useI18n()
+
   return (
     <Primitive.Root
       open
@@ -27,7 +30,7 @@ export function Dialog({
         <Primitive.Content
           aria-describedby={undefined}
           className={cn(
-            'modal fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-white shadow-2xl outline-none',
+            'modal fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-background shadow-2xl outline-none',
             wide ? 'max-w-3xl' : 'max-w-lg',
           )}
         >
@@ -37,8 +40,8 @@ export function Dialog({
             <div className="mt-4">{children}</div>
           </div>
           <Primitive.Close
-            className="icon-btn absolute top-3 right-3 bg-white shadow-sm"
-            aria-label="Bezárás"
+            className="icon-btn absolute top-3 right-3 bg-background shadow-sm"
+            aria-label={tr('Bezárás')}
           >
             <X size={20} />
           </Primitive.Close>
