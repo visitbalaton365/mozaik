@@ -6,4 +6,5 @@ export const covers: Record<string, { title: string; src: string }> = {
   spa: { title: 'Wellness', src: '/images/spa.webp' },
   kayak: { title: 'Kajak', src: '/images/kayak.webp' },
 }
-export const cover = (id: string) => covers[id]?.src ?? covers.bike.src
+export const cover = (id: string, uploads?: Record<string, string>) =>
+  uploads?.[id] ?? covers[id]?.src ?? covers.bike.src

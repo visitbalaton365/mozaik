@@ -1,14 +1,14 @@
 import { byId, DAY } from './model'
-import { seed } from './seed'
-import { decide, placeOrder } from './actions'
+import { seed, application } from './seed'
+import { cancel, decide, expire, placeOrder } from './actions'
 
 export function demoWithOrders(now = Date.now()) {
   const data = seed(new Date(now))
-  function sample(name: string, email: string, hoursAgo: number) {
+  function sample(name: string, email: string, hoursAgo: number, tripId = 'bike') {
     const created = now - (hoursAgo * DAY) / 24
     const order = byId(
       data.orders,
-      placeOrder(data, 'bike', { name, email, phone: '', note: '' }, created),
+      placeOrder(data, tripId, { name, email, phone: '', note: '' }, created),
     )
     order.sample = true
     order.guestId = email === 'anna@example.com' ? 'anna' : order.id
@@ -21,5 +21,57 @@ export function demoWithOrders(now = Date.now()) {
   const waiting = sample('Példa Júlia', 'julia@example.com', 2)
   decide(waiting, 'bike-1', true, now)
   decide(waiting, 'bike-2', true, now)
+  // Different amounts, dates and states for sorting, without using the first Gastro weekend.
+  const history = [
+    ['wine', 'Nagy Kata', 'confirmed'],
+    ['kayak', 'Barta Márk', 'declined'],
+    ['spa', 'Kis Dóra', 'waiting'],
+    ['hike', 'Szalai Luca', 'expired'],
+    ['tihany', 'Tóth Gergely', 'confirmed'],
+    ['spa', 'Seres Petra', 'confirmed'],
+    ['kayak', 'Fodor Mihály', 'expired'],
+    ['wine', 'Bakos Endre', 'cancelled'],
+    ['hike', 'Németh Klára', 'confirmed'],
+    ['tihany', 'Szűcs Iván', 'declined'],
+  ] as const
+  history.forEach(([trip, name, state], index) => {
+    const order = sample(
+      name,
+      'minta' + (index + 1) + '@example.com',
+      state === 'waiting' ? 9 : 40 + index * 7,
+      trip,
+    )
+    const providers = Object.keys(order.answers)
+    if (state === 'confirmed')
+      for (const id of providers) decide(order, id, true, order.created + 3600000)
+    if (state === 'declined')
+      decide(order, providers[0], false, order.created + 60000, 'Időjárás miatt nem elérhető.')
+    if (state === 'cancelled') cancel(order)
+  })
+  expire(data, now)
+  data.orders.sort((a, b) => b.created - a.created)
+  data.applications.push(
+    application(
+      'napfeny',
+      'Napfény Panzió',
+      'Napfény Vendéglátó Kft.',
+      'Balatonlelle',
+      'Déli part',
+      'napfeny@example.com',
+    ),
+  )
+  data.products.push({
+    id: 'wine-lunch',
+    name: 'Kétfogásos ebéd',
+    kind: 'lunch',
+    provider: 'wine-2',
+    price: 6900,
+    vatRate: 5,
+    approved: false,
+  })
+  data.providers.forEach((p, i) => {
+    if (i > 0 && i % 3 !== 0) p.checked = true
+  })
+  data.adminSeen = { szolgaltatok: data.providers.slice(0, -1).map((p) => p.id) }
   return data
 }

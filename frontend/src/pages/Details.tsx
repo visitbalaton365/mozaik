@@ -80,7 +80,11 @@ export function Details({ trip }: { trip: Trip }) {
       <div className="split">
         <div className="stack">
           <div className="relative">
-            <img className="trip-cover" src={cover(trip.image)} alt={local(trip.title, trip.titleEn)} />
+            <img
+              className="trip-cover"
+              src={cover(trip.image, data.uploads)}
+              alt={local(trip.title, trip.titleEn)}
+            />
             <Favorite trip={trip} />
           </div>
           <div className="location">

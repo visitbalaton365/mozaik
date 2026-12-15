@@ -68,7 +68,7 @@ export function Registration() {
               {values.name} {tr('adatlapja adminisztrátori ellenőrzésre vár.')}
             </p>
             <Button asChild>
-              <a href="#/admin/partnerek">{tr('Ellenőrzés adminként')}</a>
+              <a href="#/admin/jelentkezesek">{tr('Ellenőrzés adminként')}</a>
             </Button>
           </section>
         ) : (

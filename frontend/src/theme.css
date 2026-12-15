@@ -1,4 +1,6 @@
-:root {
+:root,
+:root[data-theme='light'] {
+  color-scheme: only light;
   --surface: #fff;
   --surface-muted: #f1f8fe;
   --page: #fff;
@@ -10,7 +12,7 @@
   --error: #a82040;
 }
 :root[data-theme='dark'] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --page: #0c172d;
   --surface: #152540;
   --surface-muted: #1a3152;
@@ -22,6 +24,7 @@
   --color-secondary: #234866;
   --color-secondary-foreground: #b3e8ff;
   --color-accent: #24476a;
+  --color-accent-foreground: #d8e9ff;
   --color-foreground: #e3ecff;
   --color-muted-foreground: #b1c2dc;
   --color-input: #435e81;
@@ -37,6 +40,24 @@
   --good: #75e7c2;
   --error: #ffb5c3;
   background: var(--page);
+}
+:root,
+body,
+#root,
+main {
+  color: var(--color-foreground);
+  background-color: var(--page);
+}
+body,
+#root {
+  min-height: 100dvh;
+}
+.panel,
+.modal,
+.profile-menu,
+.travel-card {
+  background-color: var(--surface);
+  color: var(--color-foreground);
 }
 :root[data-theme='dark'] .hero {
   background-image:

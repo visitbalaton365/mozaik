@@ -8,12 +8,16 @@ export function Dialog({
   children,
   onClose,
   wide = false,
+  expanded = false,
+  nested = false,
   cover,
 }: {
   title: string
   children: ReactNode
   onClose: () => void
   wide?: boolean
+  expanded?: boolean
+  nested?: boolean
   cover?: string
 }) {
   const { t: tr } = useI18n()
@@ -26,12 +30,15 @@ export function Dialog({
       }}
     >
       <Primitive.Portal>
-        <Primitive.Overlay className="fixed inset-0 z-40 bg-[#122752]/55 backdrop-blur-xs" />
+        <Primitive.Overlay
+          className={cn('fixed inset-0 bg-[#122752]/55 backdrop-blur-xs', nested ? 'z-[60]' : 'z-40')}
+        />
         <Primitive.Content
           aria-describedby={undefined}
           className={cn(
-            'modal fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-background shadow-2xl outline-none',
-            wide ? 'max-w-3xl' : 'max-w-lg',
+            'modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-background shadow-2xl outline-none',
+            expanded ? 'max-w-5xl' : wide ? 'max-w-3xl' : 'max-w-lg',
+            nested ? 'z-[70]' : 'z-50',
           )}
         >
           {cover && <img className="modal-cover" src={cover} alt="" />}

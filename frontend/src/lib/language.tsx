@@ -47,6 +47,9 @@ export function DisplayProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang
     document.documentElement.dataset.theme = theme
     document
+      .querySelector('meta[name="color-scheme"]')
+      ?.setAttribute('content', theme === 'light' ? 'only light' : 'dark')
+    document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', theme === 'dark' ? '#0c172d' : '#263d8d')
   }, [lang, theme])

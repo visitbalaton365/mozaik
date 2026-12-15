@@ -99,6 +99,10 @@ export interface Demo {
   orders: Order[]
   favorites: string[]
   applications: Provider[]
+  adminSeen?: Partial<Record<'jelentkezesek' | 'termekek' | 'szolgaltatok', string[]>>
+  uploads?: Record<string, string>
+  queue?: string[]
+  manualQueue?: boolean
 }
 export const DAY = 86_400_000
 export function nextWeekends(today = new Date()) {

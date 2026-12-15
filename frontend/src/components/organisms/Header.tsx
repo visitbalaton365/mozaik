@@ -17,8 +17,11 @@ import {
   Moon,
   Sun,
   Shield,
+  UserPlus,
+  PackageCheck,
 } from 'lucide-react'
 import { useDemo } from '@/demo/store'
+import { hasNew, reviewPages } from '@/demo/admin'
 import { byId } from '@/demo/model'
 import { Dialog } from '@/components/atoms/dialog'
 import { Flag } from '@/components/atoms/Flag'
@@ -56,12 +59,17 @@ export function Header() {
     { role: 'admin', label: 'Admin', link: 'admin', icon: ShieldCheck },
   ]
   const active = scopes.find((s) => s.role === role)!
+  const unread = new Set(
+    role === 'admin'
+      ? reviewPages.filter((page) => hasNew(data, page)).map((page) => 'admin/' + page)
+      : [],
+  )
   const guestNav = [
     ['', 'Élménycsomagok', Compass],
     ['kedvencek', 'Kedvencek', Heart],
     ['foglalasok', 'Foglalásaim', CalendarDays],
   ] as const
-  const providerLink = 'szolgaltato/' + providerId
+  const providerLink = 'szolgaltato/' + providerId + (path[2] === 'segitseg' ? '/segitseg' : '')
   const links =
     role === 'guest'
       ? guestNav
@@ -75,18 +83,24 @@ export function Header() {
         : ([
             ['admin', 'Csomagok', Compass],
             ['admin/rendelesek', 'Rendelések', CalendarDays],
-            ['admin/partnerek', 'Partnerek', Building2],
+            ['admin/jelentkezesek', 'Jelentkezések', UserPlus],
+            ['admin/termekek', 'Termékellenőrzések', PackageCheck],
+            ['admin/szolgaltatok', 'Szolgáltatók', Building2],
           ] as const)
   const current = path.join('/')
   const nav = links.map(([href, title, Icon]) => (
     <a
       key={href}
+      aria-description={unread.has(href) ? tr('Új bejegyzés') : undefined}
       onClick={() => setPhoneMenu(false)}
       href={'#/' + href}
       aria-current={current === href || (!href && path[0] === 'csomag') ? 'page' : undefined}
     >
       <Icon size={18} />
       {tr(title)}
+      {unread.has(href) && (
+        <span className="new-indicator" title={tr('Új bejegyzés')} aria-hidden="true" />
+      )}
     </a>
   ))
   const partners = (
@@ -96,7 +110,7 @@ export function Header() {
     </a>
   )
   return (
-    <header className="top">
+    <header className={role === 'admin' ? 'top admin-top' : 'top'}>
       <div className="wrap top-inner">
         <Brand />
         <nav className="desktop-nav" aria-label={tr('Főmenü')}>
@@ -165,6 +179,7 @@ export function Header() {
             onClick={() => setPhoneMenu(true)}
           >
             <MenuIcon />
+            {unread.size > 0 && <span className="new-indicator" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -172,7 +187,7 @@ export function Header() {
         <Dialog title={tr('Menü')} onClose={() => setPhoneMenu(false)}>
           <nav className="mobile-nav">
             {nav}
-            {partners}
+            {role === 'guest' && partners}
           </nav>
         </Dialog>
       )}

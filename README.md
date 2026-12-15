@@ -28,6 +28,16 @@ Nyisd meg a Vite által kiírt címet (alapesetben http://localhost:5173). A sze
 - **Szolgáltató → Rendelések:** három megjelölt mintát találsz a HullámKertnél. Az egyiknél már csak a szállás válasza hiányzik. A másik kettő visszaigazolt és elutasított. A minták egy későbbi hétvége készletét használják. A vendég a saját mintafoglalását látja.
 - **Profil → Adatvédelem:** saját vendégadatok letöltése, önkéntes marketingengedély visszavonása, helyi törlés. A CSV-ben csak az engedélyezett rendeléseknél szerepel név és e-mail. A [demó adatkezelése és az élesítés feltételei](docs/adatvedelem.md) külön dokumentumban olvashatók.
 
+## Adminisztráció kipróbálása
+
+A jobb felső profilmenüben válts **Admin** szerepre. Keskeny kijelzőn az oldalak a menügomb mögött találhatók.
+
+- **Csomagok → Javaslat ellenőrzése:** a „Séta és pihenés Tihanyban” javaslatnál próbáld ki a **Termékek hozzáadása** gombot. A külön ablakban keress a „VasMacska” névre, és add hozzá a vacsorát. Új csomag esetén típus, körzet és hétvége szerint is szűrhetsz, majd több tételt kijelölhetsz. Az első tétel rögzíti az időpontot és a körzetet. A lista kiszűri a foglalt idősávokat és a nem elérhető felajánlásokat. A **Mégse** elveti a kijelölést. A szerkesztőben fel/le nyilakkal változtatható a sorrend.
+- **Borítókép:** válassz a képek közül vagy tölts fel egy legfeljebb 8 MB-os JPG-, PNG- vagy WebP-képet. A böngésző átméretezi és JPEG-ként tárolja a képet a demó munkamenetében. Nézd meg az előnézetet és a közzétett csomagot is. A képek nem kerülnek szerverre vagy az eredeti HTML-fájlba.
+- **Rendelések:** az induló 13 mintarendelés között név, azonosító, e-mail, szolgáltató és csomag alapján kereshetsz. Az állapot, időpont és szolgáltató szűrő kombinálható. Az oszlopfejléc ismételt kattintásra megfordítja a rendezést. A **Határidő** oszlop növekvő rendezése a legsürgősebb függő ügyeket veszi előre. A **Kézi sorrend** nyilai a találatok között mozgatnak, a sorrend a munkamenetben megmarad. A sor vagy a végén lévő nyíl a teljes rendelést nyitja meg. A CRM-export az összes szűrt sort tartalmazza a kiválasztott sorrendben, oldaltól függetlenül.
+- **Jelentkezések**, **Termékellenőrzések**, **Szolgáltatók:** külön oldalak. A piros pont az adott lista első megnyitásáig látszik, új elem érkezésekor visszatér. A megtekintés önmagában nem jóváhagyás. A demóhoz egy függő jelentkezés és egy ellenőrzésre váró termék tartozik.
+- **Szolgáltatók:** keresés név, cég, kapcsolati cím vagy település alapján, szűrés régió és adatellenőrzés szerint. A 17 szolgáltatót tartalmazó táblázat és a rendeléslista 5, 10, 25 vagy 50 soronként lapozható. Kattints a szolgáltatóra a törzsadatokhoz, a termékekhez és a felajánlásokhoz. A **Szolgáltatói nézet** az adott partnerhez visz, az **Adminisztrátori segítség** sáv jelzi, kinek a nézetében dolgozol.
+
 ## Bemutató: Gastro Bringa hétvége
 
 1. **Vendég:** nézd meg a hat előkészített csomagot, keress településre, szűrj időpontra, régióra vagy kategóriára. A szívvel mentheted a kedvenceket. Egy későbbi hétvégére már van nyilvános Gastro Bringa ajánlat.
@@ -37,7 +47,7 @@ Nyisd meg a Vite által kiírt címet (alapesetben http://localhost:5173). A sze
 5. **Profil → Szolgáltató → Rendelések:** az új rendelésen (nem a „Mintarendelés” jelölésűn) fogadd el a saját részt. Az **Aktív szolgáltató** listában válts előbb a VasMacska Étteremre, majd a KékÖböl Bringakölcsönzőre. A név melletti feladatszám mutatja, hol vár még válasz. Két igen után a foglalás még függőben van.
 6. **Vendég → Foglalásaim:** a harmadik igen után jelenik meg a végleges visszaigazolás. Az admin a Rendelések oldalon CSV-t tölthet le a szűrt listáról. Egy második próbán teszteld az indokolt elutasítást vagy a függő rendelés visszavonását.
 
-**Szolgáltatói regisztráció:** a Szolgáltatóknak oldalon az `MA00000001` demóazonosító és az **NTAK-minta betöltése** előtölti a szerkeszthető adatokat. Kézi adatbevitel is lehetséges. Az admin a Partnerek alatt hagyja jóvá a jelentkezést, majd az adatlapon felvett új termékeket.
+**Szolgáltatói regisztráció:** a Szolgáltatóknak oldalon az `MA00000001` demóazonosító és az **NTAK-minta betöltése** előtölti a szerkeszthető adatokat. Kézi adatbevitel is lehetséges. Az admin a Jelentkezések oldalon hagyja jóvá a szolgáltatót, majd a Termékellenőrzések alatt az új termékeket.
 
 ### A mintaszámítás
 
@@ -81,7 +91,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-A Vitest a párosítást, árakat, készletet, határidőket, jóváhagyást és adapterválasztást vizsgálja. Az adaptertesztekhez nincs szükség élő adatbázisra, adatbázis-műveleteket külső szerveren nem futtatnak. A Playwright a lefordított felületet használja, automatikusan indítja a preview szervert a 4173-as porton. Már telepített Chromiumhoz állítsd be a `CHROMIUM_PATH` változót. A forgatókönyvek a teljes foglalást, a mobilos partnerregisztrációt, az offline újratöltést, a témát, a nyelvváltást, a fordítást, az áfaszámítást, a mintaadatok láthatóságát és a hozzájárulás visszavonását fedik le.
+A Vitest a párosítást, árakat, készletet, határidőket, jóváhagyást és adapterválasztást vizsgálja. Az adaptertesztekhez nincs szükség élő adatbázisra, adatbázis-műveleteket külső szerveren nem futtatnak. A Playwright a lefordított felületet használja, automatikusan indítja a preview szervert a 4173-as porton. Már telepített Chromiumhoz állítsd be a `CHROMIUM_PATH` változót. A forgatókönyvek a teljes foglalást, a mobilos partnerregisztrációt, az offline újratöltést, a témát, a nyelvváltást, a fordítást, az áfaszámítást, a mintaadatok láthatóságát és a hozzájárulás visszavonását fedik le. Az admin tesztjei a táblázatokra, az új tételek jelzésére, a szolgáltatói átlépésre és a saját borítós csomag közzétételére is kiterjednek.
 
 ## Arculat és források
 

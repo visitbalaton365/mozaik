@@ -12,6 +12,7 @@ import { Admin } from '@/pages/Admin'
 import { Provider } from '@/pages/Provider'
 import './styles.css'
 import './theme.css'
+import './components/templates/admin.css'
 
 function Screen() {
   const { t: tr } = useI18n()

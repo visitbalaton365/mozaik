@@ -144,8 +144,9 @@ export function Provider() {
   const [open, setOpen] = useState(false)
   const [match, setMatch] = useState<boolean>()
   const owner = byId(data.providers, providerId)
-  const tab = path[2] || ''
-  const base = 'szolgaltato/' + providerId
+  const helping = path[2] === 'segitseg'
+  const tab = path[helping ? 3 : 2] || ''
+  const base = 'szolgaltato/' + providerId + (helping ? '/segitseg' : '')
   const offers = data.offers.filter((o) => byId(data.products, o.product).provider === providerId)
   const orders = data.orders.filter((o) => o.answers[providerId])
   const count = (status: string) => orders.filter((o) => o.status === status).length
@@ -153,6 +154,16 @@ export function Provider() {
   const canOffer = data.products.some((p) => p.provider === providerId && p.approved)
   return (
     <div className="wrap page">
+      {helping && (
+        <div className="assist-mode row">
+          <span>
+            {tr('Adminisztrátori segítség')} · <b>{owner.name}</b>
+          </span>
+          <a className="link" href="#/admin/szolgaltatok">
+            {tr('Vissza a szolgáltatókhoz')} <ArrowRight size={16} />
+          </a>
+        </div>
+      )}
       <div className="business-top">
         <div className="scope">
           <Store />
@@ -161,7 +172,9 @@ export function Provider() {
             <select
               aria-label={tr('Aktív szolgáltató')}
               value={providerId}
-              onChange={(e) => go('szolgaltato/' + e.target.value + '/' + tab)}
+              onChange={(e) =>
+                go('szolgaltato/' + e.target.value + (helping ? '/segitseg' : '') + '/' + tab)
+              }
             >
               {data.providers.map((p) => (
                 <option key={p.id} value={p.id}>

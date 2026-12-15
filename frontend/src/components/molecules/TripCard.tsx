@@ -40,7 +40,7 @@ export function TripCard({ trip }: { trip: Trip }) {
     <article className="travel-card">
       <a href={'#/csomag/' + trip.id} aria-label={local(trip.title, trip.titleEn)}>
         <div className="card-img">
-          <img alt="" src={cover(trip.image)} loading="lazy" />
+          <img alt="" src={cover(trip.image, data.uploads)} loading="lazy" />
           <span className="category">{tr(trip.category)}</span>
         </div>
         <div className="card-copy">
